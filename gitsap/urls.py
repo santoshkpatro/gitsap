@@ -1,16 +1,23 @@
+"""
+URL configuration for gitsap project.
+
+The `urlpatterns` list routes URLs to views. For more information please see:
+    https://docs.djangoproject.com/en/6.1/topics/http/urls/
+Examples:
+Function views
+    1. Add an import:  from my_app import views
+    2. Add a URL to urlpatterns:  path('', views.home, name='home')
+Class-based views
+    1. Add an import:  from other_app.views import Home
+    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
+Including another URLconf
+    1. Import the include() function: from django.urls import include, path
+    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
+"""
+
 from django.contrib import admin
 from django.urls import path
 
-from gitsap.config.views import ConfigOnboardingView
-from gitsap.projects.views import ProjectNewView, ProjectDetailView
-from gitsap.root.views import RootHealthView, RootHomeView
-
-# fmt: off
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("config/onboarding/<str:step>/", ConfigOnboardingView.as_view(), name="config-onboarding"),
-    path("health/", RootHealthView.as_view(), name="root-health"),
-    path("projects/new/", ProjectNewView.as_view(), name="project-new"),
-    path("<slug:project_slug>/", ProjectDetailView.as_view(), name="project-detail"),
-    path("", RootHomeView.as_view(), name="root-home")
 ]
