@@ -1,7 +1,11 @@
+from pathlib import Path
+from urllib.parse import urlsplit
+
 from django.db import models
 from django.conf import settings
 from django.utils.text import slugify
 
+from gitsap.conf import site_settings
 from gitsap.models.base import BaseUUIDTimestampModel
 from gitsap.models.choices import RepositoryVisibility
 
@@ -66,3 +70,27 @@ class Repository(BaseUUIDTimestampModel):
         if self.user_id:
             return self.user
         return self.team
+
+    @property
+    def storage_path(self):
+        """
+        Absolute path of the bare repository on disk.
+
+        Named by id, not handle, so renaming a repository, user or team
+        never has to move it on disk.
+        """
+        return Path(site_settings.GIT_STORAGE_PATH) / f"{self.id}.git"
+
+    @property
+    def https_url(self):
+        return f"{site_settings.APP_URL.rstrip('/')}/{self.handle}.git"
+
+    @property
+    def ssh_url(self):
+        host = site_settings.SSH_HOST or urlsplit(site_settings.APP_URL).hostname
+        user = site_settings.SSH_USER
+        port = site_settings.SSH_PORT
+        if port == 22:
+            # Short scp-style form: git@host:owner/repo.git
+            return f"{user}@{host}:{self.handle}.git"
+        return f"ssh://{user}@{host}:{port}/{self.handle}.git"

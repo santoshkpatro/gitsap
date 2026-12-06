@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -81,6 +82,23 @@ DATABASES = {
 }
 
 
+# Cache
+# https://docs.djangoproject.com/en/6.1/topics/cache/#redis
+# Shared by all processes (web workers, Celery), so a site setting changed
+# in one process is seen by the others. Redis DB 1 is used for the cache,
+# leaving DB 0 free for Celery.
+
+REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379")
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": f"{REDIS_URL}/1",
+        "KEY_PREFIX": "gitsap",
+    }
+}
+
+
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
@@ -118,12 +136,31 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 
+# Media (uploaded files)
+# Filesystem vs S3 is chosen at runtime by the MEDIA_STORAGE site setting
+# (gitsap.conf.site_settings); MEDIA_ROOT/MEDIA_URL apply to "filesystem".
+
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "gitsap.storage.SiteSettingsStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
+
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        # SMTP settings come from site settings (gitsap.conf.site_settings),
+        # editable at runtime. Prints to the console until EMAIL_HOST is set.
+        "BACKEND": "gitsap.mail.SiteSettingsEmailBackend",
     },
 }
 
