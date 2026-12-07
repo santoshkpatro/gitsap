@@ -1,0 +1,131 @@
+{% extends 'layouts/repository.html' %}
+{% load static %}
+
+{% block styles %}
+    <link href="{% static 'css/pages/repositories/code.css' %}" rel="stylesheet">
+{% endblock styles %}
+
+{% block content %}
+{% with repository=request.repository kwargs=request.resolver_match.kwargs %}
+{% url 'repository-code-view' owner=kwargs.owner slug=kwargs.slug as code_url %}
+
+    <div class="d-flex align-items-center gap-2 mb-5">
+        <i class="bi bi-journal-code fg-2" aria-hidden="true"></i>
+        <h1 class="fs-lg fw-semibold mb-0">{{ repository.handle }}</h1>
+        <span class="badge badge-outline">{{ repository.get_visibility_display }}</span>
+    </div>
+
+    {% if is_empty %}
+
+        {# New repository: show how to push the first commit. #}
+        <div class="code-box">
+            <div class="code-box-header fw-semibold">Quick setup</div>
+            <div class="code-box-body">
+                <p class="mb-3">This repository is empty. Clone it, or push an existing project:</p>
+
+                <label class="form-label fs-xs fw-semibold fg-2" for="clone-https">HTTPS</label>
+                <input id="clone-https" class="form-control form-control-sm font-monospace mb-3" value="{{ repository.https_url }}" readonly>
+
+                <label class="form-label fs-xs fw-semibold fg-2" for="clone-ssh">SSH</label>
+                <input id="clone-ssh" class="form-control form-control-sm font-monospace mb-5" value="{{ repository.ssh_url }}" readonly>
+
+                <pre class="code-commands mb-0">git remote add origin {{ repository.https_url }}
+git push -u origin {{ repository.default_branch }}</pre>
+            </div>
+        </div>
+
+    {% else %}
+
+        <div class="d-flex align-items-center gap-3 mb-3">
+            {# Branch switcher: changing the selection reloads the page (code.js). #}
+            <form method="get" action="{{ code_url }}" class="code-branch-form d-flex align-items-center gap-2">
+                <i class="bi bi-git fg-2" aria-hidden="true"></i>
+                <select name="ref" class="form-control form-control-sm" aria-label="Branch" data-autosubmit>
+                    {% if not ref_is_branch %}
+                        <option value="{{ revision }}" selected>{{ revision }}</option>
+                    {% endif %}
+                    {% for branch in branches %}
+                        <option value="{{ branch.name }}"{% if branch.name == revision %} selected{% endif %}>{{ branch.name }}</option>
+                    {% endfor %}
+                </select>
+                <noscript><button type="submit" class="btn-outline btn-sm">Go</button></noscript>
+            </form>
+
+            {# Bootstrap 6 breadcrumb: separate .breadcrumb-divider items between entries. #}
+            <nav aria-label="Folder">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"{% if not breadcrumbs %} aria-current="page"{% endif %}>
+                        <a class="breadcrumb-link fw-semibold{% if not breadcrumbs %} active{% endif %}" href="{{ code_url }}?ref={{ revision|urlencode }}">{{ kwargs.slug }}</a>
+                    </li>
+                    {% for name, crumb_path in breadcrumbs %}
+                        <li class="breadcrumb-divider">/</li>
+                        <li class="breadcrumb-item"{% if forloop.last %} aria-current="page"{% endif %}>
+                            <a class="breadcrumb-link{% if forloop.last %} active{% endif %}" href="{{ code_url }}?ref={{ revision|urlencode }}&path={{ crumb_path|urlencode }}">{{ name }}</a>
+                        </li>
+                    {% endfor %}
+                </ol>
+            </nav>
+        </div>
+
+        <div class="code-box">
+            {# Latest commit on this branch / tag / commit. #}
+            <div class="code-box-header d-flex align-items-center gap-2">
+                <span class="avatar avatar-xs" aria-hidden="true">{{ latest_commit.author|slice:":1"|upper }}</span>
+                <span class="fw-semibold text-nowrap">{{ latest_commit.author }}</span>
+                <span class="fg-2 text-truncate">{{ latest_commit.summary }}</span>
+                <span class="ms-auto d-flex align-items-center gap-3 fs-xs fg-3 text-nowrap">
+                    <span class="font-monospace" title="{{ latest_commit.id }}">{{ latest_commit.short_id }}</span>
+                    <span title="{{ latest_commit.committed_at|date:'Y-m-d H:i' }} UTC">{{ latest_commit.committed_at|timesince }} ago</span>
+                </span>
+            </div>
+
+            <table class="table table-hover code-files mb-0">
+                <tbody>
+                    {% if path %}
+                        <tr>
+                            <td class="code-file-icon"><i class="bi bi-arrow-90deg-up fg-3" aria-hidden="true"></i></td>
+                            <td class="code-file-name">
+                                <a href="{{ code_url }}?ref={{ revision|urlencode }}{% if parent_path %}&path={{ parent_path|urlencode }}{% endif %}" aria-label="Parent folder">..</a>
+                            </td>
+                        </tr>
+                    {% endif %}
+
+                    {% for entry in entries %}
+                        <tr>
+                            <td class="code-file-icon">
+                                {% if entry.type == "directory" %}
+                                    <i class="bi bi-folder-fill" aria-hidden="true"></i>
+                                {% elif entry.type == "submodule" %}
+                                    <i class="bi bi-folder-symlink" aria-hidden="true"></i>
+                                {% elif entry.type == "symlink" %}
+                                    <i class="bi bi-link-45deg" aria-hidden="true"></i>
+                                {% else %}
+                                    <i class="bi bi-file-earmark" aria-hidden="true"></i>
+                                {% endif %}
+                            </td>
+                            <td class="code-file-name">
+                                {% if entry.type == "directory" %}
+                                    <a href="{{ code_url }}?ref={{ revision|urlencode }}&path={{ entry.path|urlencode }}">{{ entry.name }}</a>
+                                {% elif entry.type == "submodule" %}
+                                    {{ entry.name }} <span class="fg-3 font-monospace fs-xs">@ {{ entry.id|slice:":7" }}</span>
+                                {% else %}
+                                    {# TODO: link to the file view once it exists. #}
+                                    {{ entry.name }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="2" class="fg-3">This folder is empty.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% endif %}
+
+{% endwith %}
+{% endblock content %}
+
+{% block scripts %}
+    <script type="module" src="{% static 'js/pages/repositories/code.js' %}"></script>
+{% endblock scripts %}

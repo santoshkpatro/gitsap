@@ -1,13 +1,16 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from django.db import models
+import pygit2
+from django.db import models, transaction
 from django.conf import settings
 from django.utils.text import slugify
+from django.core.exceptions import ValidationError
 
+from gitsap.git import GitInstance
 from gitsap.conf import site_settings
 from gitsap.models.base import BaseUUIDTimestampModel
-from gitsap.models.choices import RepositoryVisibility
+from gitsap.models.choices import RepositoryVisibility, RepositoryMembershipRole
 
 
 class Repository(BaseUUIDTimestampModel):
@@ -34,6 +37,12 @@ class Repository(BaseUUIDTimestampModel):
         default=RepositoryVisibility.PUBLIC,
     )
     default_branch = models.CharField(max_length=256, default="main")
+
+    members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        through="gitsap.RepositoryMembership",
+        related_name="member_repositories",
+    )
 
     class Meta:
         db_table = "repositories"
@@ -79,7 +88,61 @@ class Repository(BaseUUIDTimestampModel):
         Named by id, not handle, so renaming a repository, user or team
         never has to move it on disk.
         """
-        return Path(site_settings.GIT_STORAGE_PATH) / f"{self.id}.git"
+        return Path(site_settings.GIT_STORAGE_PATH) / f"{self.handle}.git"
+
+    def init_bare_repository(self):
+        """
+        Create an empty bare git repository at storage_path, with HEAD
+        pointing at default_branch.
+
+        Raises pygit2.GitError if a repository already exists there, so an
+        existing repository is never re-initialized by mistake.
+        """
+        return pygit2.init_repository(
+            self.storage_path,
+            bare=True,
+            # MKPATH: create GIT_STORAGE_PATH too if it doesn't exist yet.
+            # NO_REINIT: fail instead of touching an existing repository.
+            flags=pygit2.enums.RepositoryInitFlag.MKPATH
+            | pygit2.enums.RepositoryInitFlag.NO_REINIT,
+            initial_head=self.default_branch,
+            description=self.name,
+        )
+
+    @classmethod
+    @transaction.atomic
+    def new(cls, name, owner, owner_type, visibility=RepositoryVisibility.PRIVATE):
+        if owner_type not in ("user", "team"):
+            raise ValueError("owner_type must be either 'user' or 'team'.")
+
+        owner_slug = owner.username if owner_type == "user" else owner.slug
+        repo_slug = slugify(name)
+
+        if not owner_slug or not repo_slug:
+            raise ValidationError(
+                "Repository name and owner must produce a valid slug."
+            )
+
+        handle = f"{owner_slug}/{repo_slug}"
+
+        # Fail early if the handle already exists.
+        if cls.objects.filter(handle=handle).exists():
+            raise ValidationError(
+                f"A repository with handle '{handle}' already exists."
+            )
+
+        repo = cls(name=name, visibility=visibility)
+        if owner_type == "team":
+            repo.team = owner
+        else:
+            repo.user = owner
+        repo.save()
+        if owner_type == "user":
+            RepositoryMembership.objects.create(
+                repository=repo, user=owner, role=RepositoryMembershipRole.OWNER
+            )
+        repo.init_bare_repository()
+        return repo
 
     @property
     def https_url(self):
@@ -94,3 +157,32 @@ class Repository(BaseUUIDTimestampModel):
             # Short scp-style form: git@host:owner/repo.git
             return f"{user}@{host}:{self.handle}.git"
         return f"ssh://{user}@{host}:{port}/{self.handle}.git"
+
+    @property
+    def git(self) -> GitInstance:
+        return GitInstance(path=self.storage_path, default_branch=self.default_branch)
+
+
+class RepositoryMembership(BaseUUIDTimestampModel):
+    repository = models.ForeignKey(
+        "gitsap.Repository", on_delete=models.CASCADE, related_name="memberships"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="repository_memberships",
+    )
+    role = models.CharField(
+        max_length=64,
+        choices=RepositoryMembershipRole.choices,
+        default=RepositoryMembershipRole.COLLABORATOR,
+    )
+
+    class Meta:
+        db_table = "repository_memberships"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["repository", "user"],
+                name="uq_repository_memberships_repository_user",
+            )
+        ]

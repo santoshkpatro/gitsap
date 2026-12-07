@@ -39,7 +39,7 @@ class User(BaseUUIDTimestampModel, AbstractBaseUser):
         ]
 
     def __str__(self):
-        return self.email
+        return self.primary_email
 
     def has_perm(self, perm, obj=None):
         "Does the user have a specific permission?"

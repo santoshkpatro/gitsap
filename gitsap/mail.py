@@ -37,7 +37,5 @@ class SiteSettingsEmailBackend(SMTPEmailBackend):
                 message.from_email = from_email
 
         if not self.host:
-            return ConsoleEmailBackend(alias=self.alias).send_messages(
-                email_messages
-            )
+            return ConsoleEmailBackend(alias=self.alias).send_messages(email_messages)
         return super().send_messages(email_messages)

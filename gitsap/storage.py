@@ -123,9 +123,7 @@ class S3Storage(Storage):
 def _current_backend():
     if site_settings.MEDIA_STORAGE == "s3":
         if not site_settings.S3_BUCKET_NAME:
-            raise RuntimeError(
-                "MEDIA_STORAGE is 's3' but S3_BUCKET_NAME is not set."
-            )
+            raise RuntimeError("MEDIA_STORAGE is 's3' but S3_BUCKET_NAME is not set.")
         client = _s3_client(
             site_settings.S3_REGION,
             site_settings.S3_ENDPOINT_URL,

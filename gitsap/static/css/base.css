@@ -1,0 +1,26 @@
+/*
+ * Site-wide typography. Load after Bootstrap in every layout.
+ *
+ * Bootstrap 6 sizes body text, buttons, inputs and nav links from
+ * --bs-body-font-size, so changing it here shrinks text everywhere while
+ * leaving spacing (rem-based) unchanged.
+ */
+
+:root {
+    --bs-body-font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bs-body-font-size: 0.875rem; /* 14px (Bootstrap default: 1rem / 16px) */
+
+    /* Black-and-white look: "primary" (active nav items, primary buttons,
+       links, focus rings) is near-black instead of Bootstrap's blue.
+       Light theme only, so no light-dark() pairs are needed. */
+    --bs-primary-base: var(--bs-gray-900);
+    --bs-primary-bg: var(--bs-gray-900);
+    --bs-primary-bg-muted: var(--bs-gray-200);
+    --bs-primary-bg-subtle: var(--bs-gray-100);
+    --bs-primary-border: var(--bs-gray-300);
+    --bs-primary-contrast: var(--bs-white);
+    --bs-primary-fg: var(--bs-gray-900);
+    --bs-primary-fg-emphasis: var(--bs-black);
+    --bs-primary-focus-ring: color-mix(in oklch, var(--bs-gray-900) 40%, var(--bs-bg-body));
+}

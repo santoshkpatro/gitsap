@@ -1,0 +1,110 @@
+/*
+ * Repository layout: top bar, then sidebar + main content.
+ *
+ * The page is exactly one screen tall and never scrolls itself; only
+ * <main class="repo-content"> scrolls (and the sidebar, if its items ever
+ * don't fit).
+ *
+ * Bootstrap 6's .lg:drawer forces width: auto, a transparent background and
+ * no border on the <dialog> from lg up, so the sidebar's look is set on the
+ * wrapping .repo-sidebar instead.
+ */
+
+.app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.app-topbar {
+    flex: none;
+    height: 3rem; /* 48px */
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+    background-color: var(--bs-bg-body);
+    border-bottom: 2px solid var(--bs-border-color);
+}
+
+.app-brand {
+    line-height: 1;
+}
+
+.app-body {
+    flex: 1;
+    /* Without this a flex child won't shrink below its content's height,
+       and the whole page would scroll instead of <main>. */
+    min-height: 0;
+    display: flex;
+}
+
+.repo-content {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+}
+
+/* Sidebar contents stack vertically and fill its height, so the footer can
+   sit at the bottom. From lg up, Bootstrap lays out .lg:drawer .drawer-body
+   as a non-growing row (meant for horizontal navbars). */
+.repo-sidebar dialog {
+    flex-direction: column;
+}
+
+.repo-sidebar .drawer-body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: 0.25rem;
+}
+
+/* Pill links centre their text by default; a sidebar reads better left-aligned.
+   .nav-pills also draws a rounded background tray (segmented-control look) —
+   remove it so the links sit directly on the sidebar. Items run edge to
+   edge with square corners. */
+.repo-sidebar .nav {
+    --bs-nav-link-justify: flex-start;
+    --bs-nav-pills-bg: transparent;
+    --bs-nav-pills-padding: 0;
+    --bs-nav-pills-link-border-radius: 0;
+    /* Active item: a very light tint (5% of the dark colour, so it works on
+       any background) and dark text... */
+    --bs-nav-pills-link-active-bg: color-mix(in oklch, var(--bs-gray-900) 5%, transparent);
+    --bs-nav-pills-link-active-color: var(--bs-fg-body);
+}
+
+/* ...plus a thin dark bar on its right edge. It's an inset shadow, so it
+   paints over the sidebar's divider line (also an inset shadow) exactly. */
+.repo-sidebar .nav-link.active {
+    background-image: none;
+    font-weight: 600;
+    box-shadow: inset -3px 0 0 var(--bs-gray-900);
+}
+
+.repo-sidebar-footer {
+    margin-top: auto; /* push to the bottom of the sidebar */
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.repo-sidebar-version {
+    /* Lines up with the nav link text. */
+    padding: 0.5rem 0.75rem 0;
+}
+
+@media (width >= 1024px) {
+    .repo-sidebar {
+        flex: none;
+        width: 220px;
+        display: flex;
+        overflow-y: auto;
+        /* Top/bottom only: nav items reach the sidebar's edges. */
+        padding: 0.75rem 0;
+        background-color: var(--bs-bg-body);
+        /* Divider as an inset shadow instead of a border, so the active
+           item's bar can sit on top of it (see .nav-link.active). */
+        box-shadow: inset -2px 0 0 var(--bs-border-color);
+    }
+}

@@ -12,3 +12,10 @@ class RepositoryVisibility(TextChoices):
     PRIVATE = ("private", "Private")
     PUBLIC = ("public", "Public")
     INTERNAL = ("internal", "Internal")
+
+
+class RepositoryMembershipRole(TextChoices):
+    OWNER = ("owner", "Owner")
+    ADMIN = ("admin", "Admin")
+    COLLABORATOR = ("collaborator", "Collaborator")
+    GUEST = ("guest", "Guest")
