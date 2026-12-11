@@ -4,5 +4,5 @@ from django.shortcuts import render
 
 
 class AccountsLoginView(View):
-    def login(self, request, **kwargs):
-        return render(request, "pages/accounts/login.html")
+    def get(self, request, **kwargs):
+        return render(request, "accounts/login.html")

@@ -1,0 +1,49 @@
+/* File page: content with line numbers. */
+
+.blob-code {
+    width: 100%;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+}
+
+.blob-code tr:first-child > td {
+    padding-top: 0.5rem;
+}
+
+.blob-code tr:last-child > td {
+    padding-bottom: 0.5rem;
+}
+
+/* Clicked line number (#L12): highlight that line. */
+.blob-code tr:target > td {
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+.blob-num {
+    width: 1%;
+    padding: 0 0.75rem 0 1rem;
+    text-align: right;
+    vertical-align: top;
+    user-select: none;
+}
+
+.blob-num a {
+    color: var(--bs-fg-3);
+    text-decoration: none;
+}
+
+.blob-num a:hover {
+    color: var(--bs-fg-body);
+}
+
+/* The number comes from data-line, so copying the code skips it. */
+.blob-num a::before {
+    content: attr(data-line);
+}
+
+/* Long lines scroll sideways instead of wrapping. */
+.blob-line {
+    padding: 0 1rem 0 0.5rem;
+    white-space: pre;
+    tab-size: 4;
+}

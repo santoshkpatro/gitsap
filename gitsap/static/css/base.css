@@ -1,5 +1,5 @@
 /*
- * Site-wide typography. Load after Bootstrap in every layout.
+ * Site-wide theme and helpers. Load after Bootstrap in every layout.
  *
  * Bootstrap 6 sizes body text, buttons, inputs and nav links from
  * --bs-body-font-size, so changing it here shrinks text everywhere while
@@ -11,16 +11,58 @@
         Roboto, "Helvetica Neue", Arial, sans-serif;
     --bs-body-font-size: 0.875rem; /* 14px (Bootstrap default: 1rem / 16px) */
 
-    /* Black-and-white look: "primary" (active nav items, primary buttons,
-       links, focus rings) is near-black instead of Bootstrap's blue.
+    /*
+     * Brand colour. Everything "primary" derives from this one value:
+     * Bootstrap's primary buttons, links, focus rings and form focus, plus
+     * gitsap's own accents (active sidebar item, selected tab,
+     * highlighted line). Change it here only.
+     * #0F766E on white is ~5.5:1 contrast (WCAG AA for normal text).
+     */
+    --gitsap-primary: #0F766E;
+
+    /* Bootstrap 6 primary tokens (default: blue). Tints are mixed with
+       white and shades with black, so the hue stays the same everywhere.
        Light theme only, so no light-dark() pairs are needed. */
-    --bs-primary-base: var(--bs-gray-900);
-    --bs-primary-bg: var(--bs-gray-900);
-    --bs-primary-bg-muted: var(--bs-gray-200);
-    --bs-primary-bg-subtle: var(--bs-gray-100);
-    --bs-primary-border: var(--bs-gray-300);
+    --bs-primary-base: var(--gitsap-primary);
+    --bs-primary-bg: var(--gitsap-primary);
+    --bs-primary-bg-muted: color-mix(in oklch, var(--gitsap-primary) 16%, white);
+    --bs-primary-bg-subtle: color-mix(in oklch, var(--gitsap-primary) 8%, white);
+    --bs-primary-border: color-mix(in oklch, var(--gitsap-primary) 40%, white);
     --bs-primary-contrast: var(--bs-white);
-    --bs-primary-fg: var(--bs-gray-900);
-    --bs-primary-fg-emphasis: var(--bs-black);
-    --bs-primary-focus-ring: color-mix(in oklch, var(--bs-gray-900) 40%, var(--bs-bg-body));
+    --bs-primary-fg: var(--gitsap-primary);
+    --bs-primary-fg-emphasis: color-mix(in oklch, var(--gitsap-primary) 75%, black);
+    --bs-primary-focus-ring: color-mix(in oklch, var(--gitsap-primary) 50%, var(--bs-bg-body));
+}
+
+/*
+ * Lucide icons. Sized like text (1.15em ≈ 16px at the 14px base size) and
+ * drawn with a slightly lighter stroke than Lucide's default 2.
+ * The <i data-lucide> placeholder gets the same box before the script swaps
+ * it for an <svg>, so nothing shifts when icons appear. (No display on the
+ * <svg> itself, so the d-none utility can still hide an icon.)
+ */
+.lucide,
+i[data-lucide] {
+    width: 1.15em;
+    height: 1.15em;
+    flex-shrink: 0;
+    vertical-align: -0.2em;
+}
+
+i[data-lucide] {
+    display: inline-block;
+}
+
+.lucide {
+    stroke-width: 1.75;
+}
+
+/* Link that looks like text until hovered: colour comes from a utility
+   (fg-body, fg-2, ...), the underline appears on hover. */
+.link-subtle {
+    text-decoration: none;
+}
+
+.link-subtle:hover {
+    text-decoration: underline;
 }

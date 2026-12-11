@@ -1,0 +1,74 @@
+/*
+ * Source pages (repository home, folders, files). Layout and spacing are
+ * Bootstrap utilities in the templates; only what they can't express is here.
+ */
+
+/* Home page: content, then About on the right from lg (stacked below). */
+.source-layout {
+    display: grid;
+    gap: 1.5rem;
+}
+
+@media (width >= 1024px) {
+    .source-layout {
+        grid-template-columns: minmax(0, 1fr) 16rem;
+    }
+}
+
+/* Owner / repo breadcrumb: Bootstrap's pill links are roomy; keep a small
+   hover pill, with the first item's text flush with the content. */
+.source-breadcrumb .breadcrumb {
+    --bs-breadcrumb-link-padding-x: 0.375rem;
+    --bs-breadcrumb-link-padding-y: 0.125rem;
+    --bs-breadcrumb-divider-margin-x: 0.125rem;
+    margin-inline-start: -0.375rem;
+}
+
+.source-breadcrumb .breadcrumb-link {
+    min-height: 0;
+}
+
+/* Branch/tag picker and clone panel menus. */
+.revision-toggle {
+    max-width: 14rem;
+}
+
+.revision-menu {
+    --bs-menu-min-width: 18rem;
+    --bs-menu-padding-x: 0;
+    flex-direction: column;
+}
+
+.revision-list {
+    max-height: 16rem;
+}
+
+/* Fixed width, so it doesn't resize between the HTTPS and SSH tabs. */
+.clone-menu {
+    width: min(24rem, var(--bs-menu-available-width, calc(100dvw - 1rem)));
+    flex-direction: column;
+}
+
+.menu-tabs .nav-link.active {
+    border-block-end-color: var(--bs-primary-bg);
+}
+
+/* File table: roomier cells, no border under the last row. */
+.code-files {
+    --bs-table-cell-padding-y: 0.5rem;
+    --bs-table-cell-padding-x: 1rem;
+    --bs-table-cell-vertical-align: middle;
+}
+
+.code-files tr:last-child > td {
+    border-bottom: 0;
+}
+
+/* Folders lightly filled, so they stand out from files. */
+.code-files .lucide-folder {
+    fill: color-mix(in oklch, currentColor 25%, transparent);
+}
+
+.readme-text {
+    white-space: pre-wrap;
+}

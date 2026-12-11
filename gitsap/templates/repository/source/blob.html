@@ -1,0 +1,77 @@
+{% extends '_layouts/repository.html' %}
+{% load static %}
+
+{% block title %}{{ blob.path }} · {{ request.repository.handle }}{% endblock title %}
+
+{% block styles %}
+    <link href="{% static 'css/repository/source.css' %}" rel="stylesheet">
+    <link href="{% static 'css/repository/blob.css' %}" rel="stylesheet">
+{% endblock styles %}
+
+{% block content %}
+{% with kwargs=request.resolver_match.kwargs %}
+{% url 'repository-source-view' owner=kwargs.owner slug=kwargs.slug as code_url %}
+
+    <div class="d-flex align-items-center gap-5 mb-4">
+        {% include 'repository/source/_branch_select.html' %}
+
+        <nav aria-label="Path" class="min-w-0">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a class="breadcrumb-link fw-semibold" href="{{ code_url }}?revision={{ revision|urlencode }}">{{ kwargs.slug }}</a>
+                </li>
+                {% for name, crumb_path in breadcrumbs %}
+                    <li class="breadcrumb-divider">/</li>
+                    <li class="breadcrumb-item"{% if forloop.last %} aria-current="page"{% endif %}>
+                        {% if forloop.last %}
+                            <a class="breadcrumb-link active" href="{% url 'repository-blob-view' owner=kwargs.owner slug=kwargs.slug path=crumb_path %}?revision={{ revision|urlencode }}">{{ name }}</a>
+                        {% else %}
+                            <a class="breadcrumb-link" href="{% url 'repository-tree-view' owner=kwargs.owner slug=kwargs.slug path=crumb_path %}?revision={{ revision|urlencode }}">{{ name }}</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        </nav>
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="card-header flex-row align-items-center gap-2 fs-xs fg-2">
+            {% if blob.is_symlink %}
+                <i data-lucide="file-symlink" aria-hidden="true"></i><span>Symbolic link</span>
+            {% elif not blob.is_binary and not blob.is_too_large %}
+                <span>{{ lines|length }} line{{ lines|length|pluralize }}</span>
+                <span aria-hidden="true">·</span>
+            {% endif %}
+            <span>{{ blob.size|filesizeformat }}</span>
+            <span class="ms-auto font-monospace fg-3" title="Blob {{ blob.id }}">{{ blob.id|slice:":7" }}</span>
+        </div>
+
+        {% if blob.is_too_large %}
+            <div class="card-body fg-2">This file is too large to display ({{ blob.size|filesizeformat }}).</div>
+        {% elif blob.is_binary %}
+            <div class="card-body fg-2">Binary file not shown.</div>
+        {% elif not lines %}
+            <div class="card-body fg-2">This file is empty.</div>
+        {% else %}
+            <div class="overflow-x-auto">
+                <table class="blob-code font-monospace">
+                    <tbody>
+                        {% for line in lines %}
+                            <tr id="L{{ forloop.counter }}">
+                                {# Number comes from CSS (data-line), so copying code skips it. #}
+                                <td class="blob-num"><a href="#L{{ forloop.counter }}" data-line="{{ forloop.counter }}" aria-label="Line {{ forloop.counter }}"></a></td>
+                                <td class="blob-line">{{ line }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+
+{% endwith %}
+{% endblock content %}
+
+{% block scripts %}
+    <script type="module" src="{% static 'js/repository/source.js' %}"></script>
+{% endblock scripts %}

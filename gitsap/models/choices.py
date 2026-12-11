@@ -19,3 +19,9 @@ class RepositoryMembershipRole(TextChoices):
     ADMIN = ("admin", "Admin")
     COLLABORATOR = ("collaborator", "Collaborator")
     GUEST = ("guest", "Guest")
+
+
+class IssueState(TextChoices):
+    OPEN = ("open", "Open")
+    CLOSED = ("closed", "Closed")
+    DRAFT = ("draft", "Draft")

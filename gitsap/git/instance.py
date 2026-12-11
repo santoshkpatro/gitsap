@@ -1,3 +1,7 @@
+import tarfile
+import time
+import zipfile
+from io import BytesIO
 from itertools import islice
 from pathlib import Path, PurePosixPath
 
@@ -10,7 +14,7 @@ from gitsap.git.exceptions import (
     RepositoryNotFound,
     RevisionNotFound,
 )
-from gitsap.git.types import Branch, Commit, EntryType, TreeEntry
+from gitsap.git.types import Blob, Branch, Commit, EntryType, Tag, TreeEntry
 
 
 class GitInstance:
@@ -51,6 +55,17 @@ class GitInstance:
             Branch(name=name, commit_id=str(branches[name].target))
             for name in sorted(branches)
         ]
+
+    def list_tags(self) -> list[Tag]:
+        """Tags that point at a commit, newest version first by name (v2 before v1)."""
+        tags = []
+        for ref in self.repo.references.iterator(pygit2.GIT_REFERENCES_TAGS):
+            try:
+                commit = ref.peel(pygit2.Commit)
+            except (pygit2.InvalidSpecError, ValueError):
+                continue  # a tag on a tree or blob: nothing to browse
+            tags.append(Tag(name=ref.shorthand, commit_id=str(commit.id)))
+        return sorted(tags, key=lambda tag: tag.name, reverse=True)
 
     def get_branch(self, name: str | None = None) -> Branch:
         name = name or self.default_branch
@@ -114,6 +129,32 @@ class GitInstance:
             raise NotAFile(f"'{path}' is not a file")
         return node.data
 
+    def get_blob(
+        self,
+        path: str,
+        revision: str | None = None,
+        max_size: int = 1_000_000,
+    ) -> Blob:
+        """
+        A file with its metadata. Content is only loaded if the file is at
+        most `max_size` bytes; otherwise Blob.content is None.
+        """
+        commit = self._resolve_commit(revision)
+        node = self._resolve_path(commit, path)
+        if not isinstance(node, pygit2.Blob):
+            raise NotAFile(f"'{path}' is not a file")
+
+        parts = self._normalize_path(path)
+        return Blob(
+            name=parts[-1],
+            path="/".join(parts),
+            id=str(node.id),
+            size=node.size,
+            mode=node.filemode,
+            is_binary=node.is_binary,
+            content=node.data if node.size <= max_size else None,
+        )
+
     def list_tree(
         self,
         path: str = "",
@@ -148,6 +189,59 @@ class GitInstance:
         ]
         entries.sort(key=lambda e: (not e.is_directory, e.name.lower()))
         return entries
+
+    def write_archive(
+        self,
+        fileobj,
+        revision: str | None = None,
+        format: str = "zip",
+        prefix: str = "",
+    ) -> None:
+        """
+        Write every file at `revision` into `fileobj` as a "zip" or "tar.gz"
+        archive, each path starting with `prefix` (e.g. "api-main/").
+        Timestamps are the commit's time, so the same commit always gives
+        the same file listing. Submodules are left out, as `git archive` does.
+        """
+        if format not in ("zip", "tar.gz"):
+            raise ValueError(f"Unknown archive format '{format}'")
+        commit = self._resolve_commit(revision)
+        mtime = commit.commit_time
+
+        if format == "zip":
+            # ZIP can't store dates before 1980.
+            date_time = time.gmtime(max(mtime, 315532800))[:6]
+            with zipfile.ZipFile(fileobj, "w", zipfile.ZIP_DEFLATED) as archive:
+                for path, mode, data in self._walk_blobs(commit.tree, prefix):
+                    info = zipfile.ZipInfo(path, date_time=date_time)
+                    info.create_system = 3  # Unix, so the mode below is honoured
+                    info.external_attr = (0o120777 if mode == pygit2.GIT_FILEMODE_LINK else mode) << 16
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    archive.writestr(info, data)
+        else:
+            with tarfile.open(fileobj=fileobj, mode="w:gz") as archive:
+                for path, mode, data in self._walk_blobs(commit.tree, prefix):
+                    info = tarfile.TarInfo(path)
+                    info.mtime = mtime
+                    if mode == pygit2.GIT_FILEMODE_LINK:
+                        info.type = tarfile.SYMTYPE
+                        info.linkname = data.decode("utf-8", errors="replace")
+                        archive.addfile(info)
+                    else:
+                        info.mode = 0o755 if mode == pygit2.GIT_FILEMODE_BLOB_EXECUTABLE else 0o644
+                        info.size = len(data)
+                        archive.addfile(info, BytesIO(data))
+
+    def _walk_blobs(self, tree, prefix: str):
+        """Yield (path, filemode, content) for every file and symlink, depth first."""
+        for entry in tree:
+            path = prefix + entry.name
+            if entry.filemode == pygit2.GIT_FILEMODE_TREE:
+                yield from self._walk_blobs(self.repo[entry.id], path + "/")
+            elif entry.filemode == pygit2.GIT_FILEMODE_COMMIT:
+                continue  # submodule: its content lives in another repository
+            else:
+                yield path, entry.filemode, self.repo[entry.id].data
 
     @staticmethod
     def _entry_type(filemode: int) -> EntryType:

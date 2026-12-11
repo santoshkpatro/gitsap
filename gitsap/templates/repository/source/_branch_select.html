@@ -1,0 +1,45 @@
+{% comment %}
+    Branch/tag switcher: a menu with a search box and Branches/Tags tabs.
+    Items are relative "?revision=…" links, so they apply to whatever folder
+    or file is showing. Filtering and tab switching are in source.js; without JS the Branches list still works.
+    Expects: revision, branches, tags, revision_is_branch, revision_is_tag.
+{% endcomment %}
+<div>
+    <button class="btn-outline theme-secondary btn-sm revision-toggle" type="button" data-bs-toggle="menu" data-bs-placement="bottom-start" data-bs-auto-close="outside" aria-expanded="false" aria-label="Switch branch or tag">
+        <i data-lucide="{% if revision_is_tag %}tag{% elif revision_is_branch %}git-branch{% else %}git-commit-horizontal{% endif %}" aria-hidden="true"></i>
+        <span class="text-truncate">{% if revision_is_branch or revision_is_tag %}{{ revision }}{% else %}{{ revision|slice:":12" }}{% endif %}</span>
+        <i data-lucide="chevron-down" class="fs-xs" aria-hidden="true"></i>
+    </button>
+
+    <div class="menu revision-menu" data-revision-picker data-tabs>
+        <div class="px-2 pt-2">
+            <input type="search" class="form-control form-control-sm" placeholder="Find a branch or tag…" aria-label="Find a branch or tag" autocomplete="off" data-revision-search>
+        </div>
+
+        <nav class="nav nav-underline menu-tabs px-3 mt-2 border-bottom" role="tablist">
+            <button type="button" class="nav-link{% if not revision_is_tag %} active{% endif %}" role="tab" aria-selected="{% if revision_is_tag %}false{% else %}true{% endif %}" data-tab="branches">Branches <span class="fg-3">{{ branches|length }}</span></button>
+            <button type="button" class="nav-link{% if revision_is_tag %} active{% endif %}" role="tab" aria-selected="{% if revision_is_tag %}true{% else %}false{% endif %}" data-tab="tags">Tags <span class="fg-3">{{ tags|length }}</span></button>
+        </nav>
+
+        <div class="revision-list overflow-y-auto p-1" role="tabpanel" data-tab-pane="branches"{% if revision_is_tag %} hidden{% endif %}>
+            {% for branch in branches %}
+                <a class="menu-item revision-item min-w-0{% if branch.name == revision %} fw-semibold{% endif %}" href="?revision={{ branch.name|urlencode }}" data-name="{{ branch.name|lower }}"{% if branch.name == revision %} aria-current="true"{% endif %}>
+                    <i data-lucide="check" class="{% if branch.name == revision %}fg-primary{% else %}invisible{% endif %}" aria-hidden="true"></i>
+                    <span class="text-truncate">{{ branch.name }}</span>
+                    {% if branch.name == request.repository.default_branch %}<span class="badge badge-outline ms-auto">default</span>{% endif %}
+                </a>
+            {% endfor %}
+            <p class="revision-empty fg-3 px-3 py-2 mb-0" hidden>Nothing to show</p>
+        </div>
+
+        <div class="revision-list overflow-y-auto p-1" role="tabpanel" data-tab-pane="tags"{% if not revision_is_tag %} hidden{% endif %}>
+            {% for tag in tags %}
+                <a class="menu-item revision-item min-w-0{% if tag.name == revision %} fw-semibold{% endif %}" href="?revision={{ tag.name|urlencode }}" data-name="{{ tag.name|lower }}"{% if tag.name == revision %} aria-current="true"{% endif %}>
+                    <i data-lucide="check" class="{% if tag.name == revision %}fg-primary{% else %}invisible{% endif %}" aria-hidden="true"></i>
+                    <span class="text-truncate">{{ tag.name }}</span>
+                </a>
+            {% endfor %}
+            <p class="revision-empty fg-3 px-3 py-2 mb-0"{% if tags %} hidden{% endif %}>{% if tags %}Nothing to show{% else %}No tags yet{% endif %}</p>
+        </div>
+    </div>
+</div>

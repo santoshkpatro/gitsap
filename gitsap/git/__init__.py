@@ -7,4 +7,4 @@ from gitsap.git.exceptions import (
     RevisionNotFound,
 )
 from gitsap.git.instance import GitInstance
-from gitsap.git.types import Branch, Commit, EntryType, TreeEntry
+from gitsap.git.types import Blob, Branch, Commit, EntryType, Tag, TreeEntry

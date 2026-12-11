@@ -28,8 +28,44 @@ class TreeEntry:
 
 
 @dataclass(frozen=True, slots=True)
+class Blob:
+    """A file's content at one revision."""
+
+    name: str
+    # Full path from the repository root, e.g. "src/lib/util.py".
+    path: str
+    id: str
+    size: int
+    mode: int
+    is_binary: bool
+    # None when the file is larger than the max_size given to get_blob().
+    content: bytes | None
+
+    @property
+    def is_symlink(self) -> bool:
+        # A symlink's content is the path it points to.
+        return self.mode == 0o120000
+
+    @property
+    def is_too_large(self) -> bool:
+        return self.content is None
+
+    @property
+    def text(self) -> str:
+        """Content decoded as UTF-8; undecodable bytes become U+FFFD."""
+        return (self.content or b"").decode("utf-8", errors="replace")
+
+
+@dataclass(frozen=True, slots=True)
 class Branch:
     name: str
+    commit_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class Tag:
+    name: str
+    # The commit the tag points to (annotated tags are peeled).
     commit_id: str
 
 

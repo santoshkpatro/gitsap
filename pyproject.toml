@@ -8,6 +8,7 @@ dependencies = [
     "boto3>=1.44.19",
     "celery>=5.7.0",
     "django>=6.1.4",
+    "django-htmx>=1.29.0",
     "djangorestframework>=3.18.3",
     "httpx>=0.29.0",
     "psycopg>=3.3.9",

@@ -38,6 +38,15 @@ class Repository(BaseUUIDTimestampModel):
     )
     default_branch = models.CharField(max_length=256, default="main")
 
+    total_issues = models.IntegerField(default=0)
+    total_open_issues = models.IntegerField(default=0)
+
+    total_pull_requests = models.IntegerField(default=0)
+    total_open_pull_requests = models.IntegerField(default=0)
+
+    url = models.URLField(blank=True, null=True)
+    description = models.TextField(blank=True, null=True)
+
     members = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         through="gitsap.RepositoryMembership",

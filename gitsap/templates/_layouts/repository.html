@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ request.repository.handle }}{% endblock title %} · gitsap</title>
+
+    {# Bootstrap 6.0.0-alpha.2. Pin the exact version: alpha releases can break between versions. #}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+    <link href="{% static 'css/base.css' %}" rel="stylesheet">
+    <link href="{% static 'css/layouts/repository.css' %}" rel="stylesheet">
+    {% block styles %}{% endblock styles %}
+</head>
+<body>
+    {% with kwargs=request.resolver_match.kwargs %}
+    {# Whole app is exactly one screen tall; only <main> (and the sidebar) scroll. #}
+    <div class="d-flex flex-column dvh-100 overflow-hidden">
+
+        <header class="app-topbar d-flex align-items-center flex-shrink-0 gap-3 ps-5 pe-4 bg-1 border-bottom">
+            {# Opens the sidebar drawer; only below lg (1024px). #}
+            <button class="btn-subtle btn-sm lg:d-none" type="button" data-bs-toggle="drawer" data-bs-target="#repo-sidebar" aria-controls="repo-sidebar" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
+            <a href="/" class="fs-lg fw-bold lh-1 fg-primary text-decoration-none">gitsap.</a>
+
+            <div class="ms-auto d-flex align-items-center gap-3">
+                {% if user.is_authenticated %}
+                    {# TODO: link to the new-repository page once it exists. #}
+                    <a href="#" class="btn-solid theme-primary btn-sm">
+                        <span class="d-none sm:d-inline">New Repository</span>
+                        <span class="sm:d-none">New</span>
+                    </a>
+                    {# Initials until users have a profile picture. TODO: link to the profile page. #}
+                    <a href="#" class="avatar avatar-sm fw-semibold text-decoration-none" title="{{ user.full_name|default:user.username }}" aria-label="Your profile">
+                        {{ user.full_name|default:user.username|slice:":1"|upper }}
+                    </a>
+                {% else %}
+                    <a href="{% url 'accounts-login-view' %}" class="btn-solid theme-primary btn-sm">Log In</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="d-flex flex-grow-1 min-h-0">
+            {# Sidebar: fixed column from lg (1024px) up; a slide-in drawer below that. #}
+            <aside class="repo-sidebar">
+                <dialog class="lg:drawer drawer-start flex-column" id="repo-sidebar" aria-labelledby="repo-sidebar-title">
+                    {# Header only shows when the drawer is open on small screens. #}
+                    <div class="drawer-header">
+                        <span class="drawer-title fs-lg fw-bold fg-primary" id="repo-sidebar-title">gitsap.</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
+                    </div>
+
+                    <div class="drawer-body d-flex flex-column flex-grow-1 gap-1">
+                        {# Owner avatar, then owner name over repo name. Initials until users/teams have pictures. #}
+                        {% with repo=request.repository %}
+                        <div class="d-flex align-items-center gap-3 ps-5 pe-4 pt-1 pb-4">
+                            <span class="avatar fw-semibold flex-shrink-0">{{ kwargs.owner|slice:":1"|upper }}</span>
+                            <div class="d-flex flex-column min-w-0">
+                                {# TODO: link to the user/team profile page once it exists. #}
+                                <a href="#" class="text-truncate fs-xs fg-3 text-decoration-none">{{ kwargs.owner }}</a>
+                                <a href="{% url 'repository-source-view' owner=kwargs.owner slug=kwargs.slug %}"
+                                   class="text-truncate fw-semibold fg-body text-decoration-none">{{ repo.name }}</a>
+                            </div>
+                        </div>
+                        {% endwith %}
+
+                        <nav class="nav nav-pills nav-pills-vertical" aria-label="Repository">
+                            <a class="nav-link{% if active_nav == 'source' %} active" aria-current="page{% endif %}"
+                               href="{% url 'repository-source-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="code" aria-hidden="true"></i>Source</a>
+                            <a class="nav-link{% if active_nav == 'issues' %} active" aria-current="page{% endif %}" href="{% url 'repository-issues-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="circle-dot" aria-hidden="true"></i>Issues</a>
+                            <a class="nav-link{% if active_nav == 'compare' %} active" aria-current="page{% endif %}" href="{% url 'repository-compare-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="git-compare" aria-hidden="true"></i>Compare</a>
+                            <a class="nav-link{% if active_nav == 'pulls' %} active" aria-current="page{% endif %}" href="{% url 'repository-pulls-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="git-pull-request" aria-hidden="true"></i>Pull Requests</a>
+                            <a class="nav-link{% if active_nav == 'commits' %} active" aria-current="page{% endif %}" href="{% url 'repository-commits-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="git-commit-horizontal" aria-hidden="true"></i>Commits</a>
+                            <a class="nav-link{% if active_nav == 'pipelines' %} active" aria-current="page{% endif %}" href="{% url 'repository-pipelines-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="circle-play" aria-hidden="true"></i>Pipelines</a>
+                            <a class="nav-link{% if active_nav == 'environments' %} active" aria-current="page{% endif %}" href="{% url 'repository-environments-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="server" aria-hidden="true"></i>Environment</a>
+                            <a class="nav-link{% if active_nav == 'artifacts' %} active" aria-current="page{% endif %}" href="{% url 'repository-artifacts-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="package" aria-hidden="true"></i>Artifacts</a>
+                            <a class="nav-link{% if active_nav == 'security' %} active" aria-current="page{% endif %}" href="{% url 'repository-security-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="shield-check" aria-hidden="true"></i>Security</a>
+                            <a class="nav-link{% if active_nav == 'monitoring' %} active" aria-current="page{% endif %}" href="{% url 'repository-monitoring-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="activity" aria-hidden="true"></i>Monitoring</a>
+                            <a class="nav-link{% if active_nav == 'settings' %} active" aria-current="page{% endif %}" href="{% url 'repository-settings-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="settings" aria-hidden="true"></i>Settings</a>
+                        </nav>
+
+                        {# Pinned to the bottom of the sidebar. #}
+                        <div class="mt-auto pt-3 border-top">
+                            <nav class="nav nav-pills nav-pills-vertical" aria-label="Help">
+                                {# TODO: real help and documentation links. #}
+                                <a class="nav-link" href="#"><i data-lucide="circle-question-mark" aria-hidden="true"></i>Help and Support</a>
+                                <a class="nav-link" href="#"><i data-lucide="book-open" aria-hidden="true"></i>Documentation</a>
+                            </nav>
+                            <div class="pt-3 ps-5 pe-4 fs-xs fg-3">gitsap v{{ GITSAP_VERSION }}</div>
+                        </div>
+                    </div>
+                </dialog>
+            </aside>
+
+            {# Bootstrap 6 spacing scale: p-7 = 1.5rem (p-4 is only 0.75rem now). #}
+            <main class="flex-grow-1 min-w-0 overflow-y-auto p-7">
+                {% block content %}{% endblock content %}
+            </main>
+        </div>
+
+    </div>
+    {% endwith %}
+
+    {# Lucide icons: <i data-lucide="name"> placeholders become SVGs (layouts/repository.js). #}
+    <script src="https://cdn.jsdelivr.net/npm/lucide@1.89.0/dist/umd/lucide.min.js" integrity="sha384-l3w3Rss/MaguVRiDBTW1Ez3kZSvUiG2kW4W4IUvQh0nvEFxQbeODaNYE9rsvpft2" crossorigin="anonymous"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+    <script type="module" src="{% static 'js/layouts/repository.js' %}"></script>
+    {% block scripts %}{% endblock scripts %}
+</body>
+</html>
