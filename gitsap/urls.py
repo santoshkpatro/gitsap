@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.urls import path, re_path
 
 from gitsap.views.accounts import AccountsLoginView
+from gitsap.views.home import DashboardView
 from gitsap.views.repository import (
     RepositoryArchiveView,
     RepositoryArtifactsView,
@@ -24,6 +25,7 @@ from gitsap.views.repository import (
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/login/", AccountsLoginView.as_view(), name="accounts-login-view"),
+    path("<str:owner>/", DashboardView.as_view(), name="home-dashboard-view"),
     path("<str:owner>/<str:slug>/", RepositorySourceView.as_view(), name="repository-source-view"),
     path("<str:owner>/<str:slug>/tree/<path:path>", RepositoryTreeView.as_view(), name="repository-tree-view"),
     path("<str:owner>/<str:slug>/blob/<path:path>", RepositoryBlobView.as_view(), name="repository-blob-view"),

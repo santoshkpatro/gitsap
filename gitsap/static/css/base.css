@@ -66,3 +66,8 @@ i[data-lucide] {
 .link-subtle:hover {
     text-decoration: underline;
 }
+
+/* Top bar (_layouts/_topbar.html), shared by every app layout. */
+.app-topbar {
+    height: 3rem;
+}

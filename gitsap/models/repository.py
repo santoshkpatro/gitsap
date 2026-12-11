@@ -4,6 +4,7 @@ from urllib.parse import urlsplit
 import pygit2
 from django.db import models, transaction
 from django.conf import settings
+from django.urls import reverse
 from django.utils.text import slugify
 from django.core.exceptions import ValidationError
 
@@ -88,6 +89,11 @@ class Repository(BaseUUIDTimestampModel):
         if self.user_id:
             return self.user
         return self.team
+
+    def get_absolute_url(self):
+        """The repository's source page, /<owner>/<slug>/."""
+        owner, slug = self.handle.split("/", 1)
+        return reverse("repository-source-view", kwargs={"owner": owner, "slug": slug})
 
     @property
     def storage_path(self):

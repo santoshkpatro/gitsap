@@ -3,10 +3,6 @@
  * in _layouts/repository.html; this file holds only what they can't express.
  */
 
-.app-topbar {
-    height: 3rem;
-}
-
 /* Fixed sidebar column from lg up (a drawer below). Bootstrap's .lg:drawer
    strips the <dialog>'s background and border, so they go on the <aside>. */
 @media (width >= 1024px) {

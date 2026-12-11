@@ -1,0 +1,35 @@
+{% extends '_layouts/app.html' %}
+
+{% block title %}{{ owner.username }}{% endblock title %}
+
+{% block content %}
+    <div class="d-flex align-items-center gap-4 mb-7">
+        {# Initials until users have a profile picture. #}
+        <span class="avatar avatar-lg fw-semibold">{{ owner.full_name|default:owner.username|slice:":1"|upper }}</span>
+        <div>
+            <h1 class="fs-lg fw-semibold mb-0">{{ owner.full_name|default:owner.username }}</h1>
+            <div class="fg-3">{{ owner.username }}</div>
+        </div>
+    </div>
+
+    <h2 class="fs-md fw-semibold mb-4">Repositories <span class="fg-3 fw-normal">{{ repositories|length }}</span></h2>
+
+    {% if repositories %}
+        <div class="card overflow-hidden">
+            <div class="list-group list-group-flush">
+                {% for repository in repositories %}
+                    <div class="list-group-item d-flex align-items-center gap-3">
+                        <i data-lucide="book-marked" class="fg-2" aria-hidden="true"></i>
+                        <div class="min-w-0">
+                            <a href="{{ repository.get_absolute_url }}" class="link-subtle fw-semibold fg-body">{{ repository.handle }}</a>
+                            {% if repository.description %}<div class="fg-3 fs-xs text-truncate">{{ repository.description }}</div>{% endif %}
+                        </div>
+                        <span class="badge badge-outline ms-auto">{{ repository.get_visibility_display }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <p class="fg-3 mb-0">No repositories yet.</p>
+    {% endif %}
+{% endblock content %}

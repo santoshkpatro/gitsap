@@ -1,0 +1,26 @@
+{# Top bar shared by every app layout. The menu button only shows on pages with the repository sidebar. #}
+<header class="app-topbar d-flex align-items-center flex-shrink-0 gap-3 ps-5 pe-4 bg-1 border-bottom">
+    {% if request.repository %}
+        {# Opens the sidebar drawer; only below lg (1024px). #}
+        <button class="btn-subtle btn-sm lg:d-none" type="button" data-bs-toggle="drawer" data-bs-target="#repo-sidebar" aria-controls="repo-sidebar" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
+    {% endif %}
+    <a href="/" class="fs-lg fw-bold lh-1 fg-primary text-decoration-none">gitsap.</a>
+
+    <div class="ms-auto d-flex align-items-center gap-3">
+        {% if user.is_authenticated %}
+            <a href="{% url 'home-dashboard-view' owner=user.username %}" class="btn-subtle btn-sm" aria-label="Dashboard">
+                <i data-lucide="layout-dashboard" aria-hidden="true"></i><span class="d-none sm:d-inline">Dashboard</span>
+            </a>
+            {# TODO: link to the new-repository page once it exists. #}
+            <a href="#" class="btn-solid theme-primary btn-sm" aria-label="New repository">
+                <i data-lucide="plus" aria-hidden="true"></i><span class="d-none sm:d-inline">New Repository</span>
+            </a>
+            {# Initials until users have a profile picture. TODO: link to the profile page. #}
+            <a href="#" class="avatar avatar-sm fw-semibold text-decoration-none" title="{{ user.full_name|default:user.username }}" aria-label="Your profile">
+                {{ user.full_name|default:user.username|slice:":1"|upper }}
+            </a>
+        {% else %}
+            <a href="{% url 'accounts-login-view' %}" class="btn-solid theme-primary btn-sm">Log In</a>
+        {% endif %}
+    </div>
+</header>
