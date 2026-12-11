@@ -1,8 +1,12 @@
-from gitsap.views.repository.base import RepositoryPageView
+from django.shortcuts import render
+from django.views import View
+
+from gitsap.mixins import RepositoryMixin
 
 
-class RepositoryCommitsView(RepositoryPageView):
-    """URL: /<owner>/<slug>/commits/  (placeholder page)"""
+class RepositoryCommitsView(RepositoryMixin, View):
+    """URL: /<owner>/<slug>/commits/"""
 
-    template_name = "repository/commits/index.html"
-    active_nav = "commits"
+    def get(self, request, **kwargs):
+        context = {"active_nav": "commits"}
+        return render(request, "repository/commits/index.html", context)

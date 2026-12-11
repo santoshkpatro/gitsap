@@ -1,24 +1,76 @@
 {# Top bar shared by every app layout. The menu button only shows on pages with the repository sidebar. #}
-<header class="app-topbar d-flex align-items-center flex-shrink-0 gap-3 ps-5 pe-4 bg-1 border-bottom">
+{# With the sidebar, the top bar has no bottom border so the two read as one frame; <main> draws the line instead. #}
+<header class="app-topbar d-flex align-items-center flex-shrink-0 gap-3 ps-5 pe-4 bg-1{% if not request.repository %} border-bottom{% endif %}">
     {% if request.repository %}
         {# Opens the sidebar drawer; only below lg (1024px). #}
         <button class="btn-subtle btn-sm lg:d-none" type="button" data-bs-toggle="drawer" data-bs-target="#repo-sidebar" aria-controls="repo-sidebar" aria-label="Open menu"><i data-lucide="menu" aria-hidden="true"></i></button>
     {% endif %}
-    <a href="/" class="fs-lg fw-bold lh-1 fg-primary text-decoration-none">gitsap.</a>
+    <a href="/" class="fs-lg fw-bold lh-1 fg-primary text-decoration-none">gitsap</a>
+
+    {% if user.is_authenticated %}
+        <nav class="d-flex align-items-center gap-1 ms-3" aria-label="Main">
+            <div>
+                <button class="btn-subtle btn-sm" type="button" data-bs-toggle="menu" aria-expanded="false">
+                    <i data-lucide="book" aria-hidden="true"></i><span class="d-none sm:d-inline">Repositories</span><i data-lucide="chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="menu">
+                    <a class="menu-item" href="{% url 'home-dashboard-view' owner=user.username %}"><i data-lucide="list" class="menu-item-icon" aria-hidden="true"></i>View repositories</a>
+                    {# TODO: link to the new-repository page once it exists. #}
+                    <a class="menu-item" href="#"><i data-lucide="plus" class="menu-item-icon" aria-hidden="true"></i>New repository</a>
+                </div>
+            </div>
+            <div>
+                <button class="btn-subtle btn-sm" type="button" data-bs-toggle="menu" aria-expanded="false">
+                    <i data-lucide="users" aria-hidden="true"></i><span class="d-none sm:d-inline">Teams</span><i data-lucide="chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="menu">
+                    {# TODO: link to the team list and new-team pages once they exist. #}
+                    <a class="menu-item" href="#"><i data-lucide="list" class="menu-item-icon" aria-hidden="true"></i>View teams</a>
+                    <a class="menu-item" href="#"><i data-lucide="plus" class="menu-item-icon" aria-hidden="true"></i>New team</a>
+                </div>
+            </div>
+        </nav>
+    {% endif %}
 
     <div class="ms-auto d-flex align-items-center gap-3">
+        {# TODO: wire up search once there is a search page. #}
+        <form class="d-none md:d-block" role="search" action="#" method="get">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text"><i data-lucide="search" aria-hidden="true"></i></span>
+                <input type="search" name="q" class="form-control" placeholder="Search" aria-label="Search">
+            </div>
+        </form>
+
+        {# TODO: real help and documentation links. #}
+        <a href="#" class="btn-subtle btn-sm" title="Help and Support" aria-label="Help and Support"><i data-lucide="circle-question-mark" aria-hidden="true"></i></a>
+        <a href="#" class="btn-subtle btn-sm" title="Documentation" aria-label="Documentation"><i data-lucide="book-open" aria-hidden="true"></i></a>
+
         {% if user.is_authenticated %}
-            <a href="{% url 'home-dashboard-view' owner=user.username %}" class="btn-subtle btn-sm" aria-label="Dashboard">
-                <i data-lucide="layout-dashboard" aria-hidden="true"></i><span class="d-none sm:d-inline">Dashboard</span>
-            </a>
-            {# TODO: link to the new-repository page once it exists. #}
-            <a href="#" class="btn-solid theme-primary btn-sm" aria-label="New repository">
-                <i data-lucide="plus" aria-hidden="true"></i><span class="d-none sm:d-inline">New Repository</span>
-            </a>
-            {# Initials until users have a profile picture. TODO: link to the profile page. #}
-            <a href="#" class="avatar avatar-sm fw-semibold text-decoration-none" title="{{ user.full_name|default:user.username }}" aria-label="Your profile">
-                {{ user.full_name|default:user.username|slice:":1"|upper }}
-            </a>
+            <div>
+                {# Initials until users have a profile picture. #}
+                <button type="button" class="avatar avatar-sm fw-semibold border-0" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false" title="{{ user.full_name|default:user.username }}" aria-label="Account menu">
+                    {{ user.full_name|default:user.username|slice:":1"|upper }}
+                </button>
+                <div class="menu account-menu">
+                    {# Who is signed in: avatar, then name, @username and email. #}
+                    <div class="d-flex align-items-center gap-3 px-3 py-2">
+                        <span class="avatar fw-semibold flex-shrink-0">{{ user.full_name|default:user.username|slice:":1"|upper }}</span>
+                        <div class="d-flex flex-column min-w-0">
+                            <span class="text-truncate fw-semibold">{{ user.full_name|default:user.username }}</span>
+                            <span class="text-truncate fs-xs fg-3">@{{ user.username }}</span>
+                            {% if user.primary_email %}<span class="text-truncate fs-xs fg-3">{{ user.primary_email }}</span>{% endif %}
+                        </div>
+                    </div>
+                    <hr class="menu-divider">
+                    {# TODO: link to the profile and account-settings pages once they exist. #}
+                    <a class="menu-item" href="#"><i data-lucide="user" class="menu-item-icon" aria-hidden="true"></i>Profile</a>
+                    <a class="menu-item" href="#"><i data-lucide="settings" class="menu-item-icon" aria-hidden="true"></i>Account settings</a>
+                    <hr class="menu-divider">
+                    {# Logout must be a POST; the form sits outside the menu so the button stays a plain menu item. #}
+                    <button type="submit" form="logout-form" class="menu-item"><i data-lucide="log-out" class="menu-item-icon" aria-hidden="true"></i>Log out</button>
+                </div>
+                <form id="logout-form" method="post" action="{% url 'accounts-logout-view' %}" hidden>{% csrf_token %}</form>
+            </div>
         {% else %}
             <a href="{% url 'accounts-login-view' %}" class="btn-solid theme-primary btn-sm">Log In</a>
         {% endif %}

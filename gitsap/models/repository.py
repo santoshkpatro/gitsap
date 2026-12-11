@@ -11,7 +11,7 @@ from django.core.exceptions import ValidationError
 from gitsap.git import GitInstance
 from gitsap.conf import site_settings
 from gitsap.models.base import BaseUUIDTimestampModel
-from gitsap.models.choices import RepositoryVisibility, RepositoryMembershipRole
+from gitsap.models.choices import RepositoryVisibility, RepoBaseRole
 
 
 class Repository(BaseUUIDTimestampModel):
@@ -154,7 +154,7 @@ class Repository(BaseUUIDTimestampModel):
         repo.save()
         if owner_type == "user":
             RepositoryMembership.objects.create(
-                repository=repo, user=owner, role=RepositoryMembershipRole.OWNER
+                repository=repo, user=owner, role=RepoBaseRole.OWNER
             )
         repo.init_bare_repository()
         return repo
@@ -189,8 +189,8 @@ class RepositoryMembership(BaseUUIDTimestampModel):
     )
     role = models.CharField(
         max_length=64,
-        choices=RepositoryMembershipRole.choices,
-        default=RepositoryMembershipRole.COLLABORATOR,
+        choices=RepoBaseRole.choices,
+        default=RepoBaseRole.COLLABORATOR,
     )
 
     class Meta:

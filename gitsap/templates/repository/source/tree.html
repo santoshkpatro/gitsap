@@ -1,39 +1,6 @@
 {% extends '_layouts/repository.html' %}
-{% load static %}
 
-{% block title %}{{ path }} · {{ request.repository.handle }}{% endblock title %}
-
-{% block styles %}
-    <link href="{% static 'css/repository/source.css' %}" rel="stylesheet">
-{% endblock styles %}
+{% block title %}Source · {{ request.repository.handle }}{% endblock title %}
 
 {% block content %}
-{% with kwargs=request.resolver_match.kwargs %}
-{% url 'repository-source-view' owner=kwargs.owner slug=kwargs.slug as code_url %}
-
-    <div class="d-flex align-items-center gap-5 mb-4">
-        {% include 'repository/source/_branch_select.html' %}
-
-        <nav aria-label="Path" class="min-w-0">
-            <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item"{% if not breadcrumbs %} aria-current="page"{% endif %}>
-                    <a class="breadcrumb-link fw-semibold{% if not breadcrumbs %} active{% endif %}" href="{{ code_url }}?revision={{ revision|urlencode }}">{{ kwargs.slug }}</a>
-                </li>
-                {% for name, crumb_path in breadcrumbs %}
-                    <li class="breadcrumb-divider">/</li>
-                    <li class="breadcrumb-item"{% if forloop.last %} aria-current="page"{% endif %}>
-                        <a class="breadcrumb-link{% if forloop.last %} active{% endif %}" href="{% url 'repository-tree-view' owner=kwargs.owner slug=kwargs.slug path=crumb_path %}?revision={{ revision|urlencode }}">{{ name }}</a>
-                    </li>
-                {% endfor %}
-            </ol>
-        </nav>
-    </div>
-
-    {% include 'repository/source/_files.html' %}
-
-{% endwith %}
 {% endblock content %}
-
-{% block scripts %}
-    <script type="module" src="{% static 'js/repository/source.js' %}"></script>
-{% endblock scripts %}

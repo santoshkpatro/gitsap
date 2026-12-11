@@ -2,7 +2,7 @@
 
 **Open source Git management for modern teams.**
 
-gitsap is a self-hosted place for your team's code. It covers repositories, issues, pull requests, pipelines, environments and artifacts, all in one server you run and control.
+gitsap is a self-hosted place for your team's code. It covers repositories, issues, pull requests, pipelines, environments and wikis, all in one server you run and control.
 
 > **Status:** early development. The repository browser works. Most other sections are placeholders for now.
 

@@ -71,3 +71,9 @@ i[data-lucide] {
 .app-topbar {
     height: 3rem;
 }
+
+/* Account dropdown in the top bar: wider than Bootstrap's 10rem default so
+   the name, username and email fit. */
+.account-menu {
+    --bs-menu-min-width: 16rem;
+}

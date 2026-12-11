@@ -1,8 +1,7 @@
 from gitsap.models.base import BaseUUIDTimestampModel
 from gitsap.models.choices import (
-    TeamMembershipRole,
+    RepoBaseRole,
     RepositoryVisibility,
-    RepositoryMembershipRole,
     IssueState
 )
 

@@ -1,8 +1,12 @@
-from gitsap.views.repository.base import RepositoryPageView
+from django.shortcuts import render
+from django.views import View
+
+from gitsap.mixins import RepositoryMixin
 
 
-class RepositoryPipelinesView(RepositoryPageView):
-    """URL: /<owner>/<slug>/pipelines/  (placeholder page)"""
+class RepositoryPipelinesView(RepositoryMixin, View):
+    """URL: /<owner>/<slug>/pipelines/"""
 
-    template_name = "repository/pipelines/index.html"
-    active_nav = "pipelines"
+    def get(self, request, **kwargs):
+        context = {"active_nav": "pipelines"}
+        return render(request, "repository/pipelines/index.html", context)

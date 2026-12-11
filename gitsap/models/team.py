@@ -3,7 +3,7 @@ from django.conf import settings
 
 
 from gitsap.models.base import BaseUUIDTimestampModel
-from gitsap.models.choices import TeamMembershipRole
+from gitsap.models.choices import RepoBaseRole
 
 
 class Team(BaseUUIDTimestampModel):
@@ -34,8 +34,8 @@ class TeamMembership(BaseUUIDTimestampModel):
     )
     role = models.CharField(
         max_length=64,
-        choices=TeamMembershipRole.choices,
-        default=TeamMembershipRole.COLLABORATOR,
+        choices=RepoBaseRole.choices,
+        default=RepoBaseRole.COLLABORATOR,
     )
 
     class Meta:

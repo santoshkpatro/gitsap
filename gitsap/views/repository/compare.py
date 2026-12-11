@@ -1,8 +1,12 @@
-from gitsap.views.repository.base import RepositoryPageView
+from django.shortcuts import render
+from django.views import View
+
+from gitsap.mixins import RepositoryMixin
 
 
-class RepositoryCompareView(RepositoryPageView):
-    """URL: /<owner>/<slug>/compare/  (placeholder page)"""
+class RepositoryCompareView(RepositoryMixin, View):
+    """URL: /<owner>/<slug>/compare/"""
 
-    template_name = "repository/compare/index.html"
-    active_nav = "compare"
+    def get(self, request, **kwargs):
+        context = {"active_nav": "compare"}
+        return render(request, "repository/compare/index.html", context)

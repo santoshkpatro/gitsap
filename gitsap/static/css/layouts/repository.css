@@ -13,7 +13,26 @@
         overflow-y: auto;
         padding-block: 0.75rem;
         background-color: var(--bs-bg-1);
-        border-inline-end: 1px solid var(--bs-border-color);
+    }
+}
+
+/* Content panel. The top bar and sidebar form one grey frame (bg-1 on
+   .repo-body shows behind the corner); <main> sits inside it as a white
+   panel with a line on top and, from lg up, on its left with a rounded
+   top-left corner. */
+.repo-body {
+    background-color: var(--bs-bg-1);
+}
+
+.repo-main {
+    background-color: var(--bs-bg-body);
+    border-block-start: 1px solid var(--bs-border-color);
+}
+
+@media (width >= 1024px) {
+    .repo-main {
+        border-inline-start: 1px solid var(--bs-border-color);
+        border-start-start-radius: var(--bs-radius-5);
     }
 }
 
