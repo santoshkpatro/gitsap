@@ -1,0 +1,32 @@
+{# Branch/tag picker. Each item reopens the current page (same path) on that revision. #}
+{% with repo=request.repository %}
+<div>
+    <button class="btn-outline theme-secondary btn-sm" type="button" data-bs-toggle="menu" aria-expanded="false" title="{{ revision.kind|capfirst }}: {{ revision.name }}">
+        <i data-lucide="{% if revision.kind == 'tag' %}tag{% elif revision.kind == 'commit' %}git-commit-horizontal{% else %}git-branch{% endif %}" aria-hidden="true"></i>
+        <span class="text-truncate{% if revision.kind == 'commit' %} font-monospace{% endif %}">{{ revision.label }}</span>
+        <i data-lucide="chevron-down" aria-hidden="true"></i>
+    </button>
+    <div class="menu menu-scrollable" style="--bs-menu-min-width: 16rem">
+        <div class="menu-header">Branches</div>
+        {% for item in branches %}
+            <a class="menu-item{% if revision.kind == 'branch' and item.name == revision.name %} selected{% endif %}" href="{{ request.path }}?branch={{ item.name|urlencode:'' }}">
+                <i data-lucide="git-branch" class="menu-item-icon fg-3" aria-hidden="true"></i>
+                <span class="text-truncate">{{ item.name }}</span>
+                {% if item.name == repo.default_branch %}<span class="badge badge-outline theme-secondary">default</span>{% endif %}
+                <i data-lucide="check" class="menu-item-check" aria-hidden="true"></i>
+            </a>
+        {% endfor %}
+        {% if tags %}
+            <hr class="menu-divider">
+            <div class="menu-header">Tags</div>
+            {% for item in tags %}
+                <a class="menu-item{% if revision.kind == 'tag' and item.name == revision.name %} selected{% endif %}" href="{{ request.path }}?tag={{ item.name|urlencode:'' }}">
+                    <i data-lucide="tag" class="menu-item-icon fg-3" aria-hidden="true"></i>
+                    <span class="text-truncate">{{ item.name }}</span>
+                    <i data-lucide="check" class="menu-item-check" aria-hidden="true"></i>
+                </a>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endwith %}

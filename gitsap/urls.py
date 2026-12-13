@@ -28,6 +28,7 @@ from gitsap.views.repository.wiki import RepositoryWikiView
 repo_urlpatterns = [
     re_path(r"^(?P<slug>[^/]+)\.git(?:/(?P<action>info/refs|git-upload-pack|git-receive-pack))?/?$", RepositoryGitHttpView.as_view(), name="repository-git-http-view"),
     path("<str:slug>/", RepositorySourceView.as_view(), name="repository-source-view"),
+    path("<str:slug>/tree/", RepositoryTreeView.as_view(), name="repository-tree-view"),
     path("<str:slug>/tree/<path:path>", RepositoryTreeView.as_view(), name="repository-tree-view"),
     path("<str:slug>/blob/<path:path>", RepositoryBlobView.as_view(), name="repository-blob-view"),
     path("<str:slug>/issues/", RepositoryIssuesView.as_view(), name="repository-issues-view"),

@@ -1,0 +1,24 @@
+{# Revision picker plus breadcrumbs (repo › folder › … › current). Used by the tree and blob pages. #}
+{% with repo=request.repository kwargs=request.resolver_match.kwargs %}
+<div class="d-flex flex-wrap align-items-center gap-3">
+    {% include 'repository/source/_revision_menu.html' %}
+
+    <nav aria-label="Path" class="min-w-0">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a class="breadcrumb-link fw-semibold{% if not breadcrumbs %} active{% endif %}" href="{% url 'repository-tree-view' owner=kwargs.owner slug=kwargs.slug %}?{{ revision.query }}"{% if not breadcrumbs %} aria-current="page"{% endif %}>{{ repo.name }}</a>
+            </li>
+            {% for crumb in breadcrumbs %}
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item">
+                    {% if forloop.last %}
+                        <span class="breadcrumb-link active fw-semibold" aria-current="page">{{ crumb.name }}</span>
+                    {% else %}
+                        <a class="breadcrumb-link" href="{% url 'repository-tree-view' owner=kwargs.owner slug=kwargs.slug path=crumb.path %}?{{ revision.query }}">{{ crumb.name }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    </nav>
+</div>
+{% endwith %}

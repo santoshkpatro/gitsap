@@ -1,6 +1,46 @@
 {% extends '_layouts/repository.html' %}
+{% load static %}
 
-{% block title %}Source · {{ request.repository.handle }}{% endblock title %}
+{% block title %}{{ path }} · {{ request.repository.handle }}{% endblock title %}
 
 {% block content %}
+<div class="d-flex flex-column gap-5">
+
+    {% include 'repository/source/_path_toolbar.html' %}
+
+    <div class="card overflow-hidden">
+        <div class="card-header flex-row align-items-center gap-3 fs-xs fg-3">
+            {% if display == 'text' %}<span>{{ line_count }} line{{ line_count|pluralize }}</span><span aria-hidden="true">·</span>{% endif %}
+            <span>{{ blob.size|filesizeformat }}</span>
+            {% if display == 'text' %}
+                <button class="btn-subtle btn-sm ms-auto" type="button" data-copy="#blob-content" title="Copy file contents" aria-label="Copy file contents"><i data-lucide="copy" aria-hidden="true"></i></button>
+            {% endif %}
+        </div>
+
+        {% if display == 'text' %}
+            {# Line numbers and code as two <pre>s with the same font, so their lines line up. #}
+            <div class="d-flex fs-sm">
+                <pre class="mb-0 py-3 ps-4 pe-3 text-end bg-1 border-end user-select-none" aria-hidden="true">{% for line in lines %}<a id="L{{ forloop.counter }}" href="#L{{ forloop.counter }}" class="link-subtle fg-3">{{ forloop.counter }}</a>
+{% endfor %}</pre>
+                <pre class="mb-0 py-3 px-4 flex-grow-1 overflow-x-auto"><code id="blob-content">{{ content }}</code></pre>
+            </div>
+        {% else %}
+            <div class="card-body text-center fg-3 py-7">
+                {% if display == 'empty' %}
+                    This file is empty.
+                {% elif display == 'binary' %}
+                    <i data-lucide="file-x" aria-hidden="true"></i> Binary file not shown.
+                {% elif display == 'too_large' %}
+                    <i data-lucide="file-warning" aria-hidden="true"></i> This file is too large to display ({{ blob.size|filesizeformat }}).
+                {% elif display == 'symlink' %}
+                    <i data-lucide="file-symlink" aria-hidden="true"></i> Symbolic link to <code>{{ blob.text }}</code>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
 {% endblock content %}
+
+{% block scripts %}
+    <script type="module" src="{% static 'js/repository/source.js' %}"></script>
+{% endblock scripts %}

@@ -1,0 +1,9 @@
+{# README, shown as plain text. TODO: render Markdown (needs a Markdown library). #}
+{% if readme %}
+    <div class="card overflow-hidden">
+        <div class="card-header flex-row align-items-center gap-2 fw-semibold">
+            <i data-lucide="book-open" class="fg-3" aria-hidden="true"></i>{{ readme.name }}
+        </div>
+        <pre class="card-body mb-0 lh-lg" style="white-space: pre-wrap">{{ readme.text }}</pre>
+    </div>
+{% endif %}
