@@ -9,6 +9,11 @@ class PullRequest(BaseUUIDTimestampModel):
     repository = models.ForeignKey(
         "gitsap.Repository", on_delete=models.CASCADE, related_name="pull_requests"
     )
+    thread = models.OneToOneField(
+        "gitsap.Thread",
+        on_delete=models.PROTECT,
+        related_name="pull_request",
+    )
     number = models.IntegerField(blank=True)
     source_branch = models.CharField(max_length=256)
     target_branch = models.CharField(max_length=256)

@@ -23,3 +23,8 @@ class PullRequestState(TextChoices):
     OPEN = ("open", "Open")
     CLOSED = ("closed", "Closed")
     DRAFT = ("draft", "Draft")
+
+
+class ThreadKind(TextChoices):
+    PULL_REQUEST = ("pull_request", "Pull Request")
+    ISSUE = ("issue", "Issue")
