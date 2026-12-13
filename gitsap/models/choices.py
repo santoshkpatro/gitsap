@@ -17,3 +17,9 @@ class IssueState(TextChoices):
     OPEN = ("open", "Open")
     CLOSED = ("closed", "Closed")
     DRAFT = ("draft", "Draft")
+
+
+class PullRequestState(TextChoices):
+    OPEN = ("open", "Open")
+    CLOSED = ("closed", "Closed")
+    DRAFT = ("draft", "Draft")
