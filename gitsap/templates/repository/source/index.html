@@ -1,6 +1,163 @@
 {% extends '_layouts/repository.html' %}
+{% load static humanize %}
 
 {% block title %}Source · {{ request.repository.handle }}{% endblock title %}
 
 {% block content %}
+{% with repo=request.repository kwargs=request.resolver_match.kwargs %}
+
+    {% if is_empty %}
+        {# No commits on the default branch yet: show how to push the first one. #}
+        <div class="card" style="max-width: 48rem">
+            <div class="card-body d-flex flex-column gap-4">
+                <div class="d-flex align-items-center gap-3">
+                    <i data-lucide="git-branch-plus" class="fg-3" aria-hidden="true"></i>
+                    <h2 class="fs-md fw-semibold mb-0">This repository is empty</h2>
+                </div>
+                <p class="fg-2 mb-0">Push an existing repository to get started.</p>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text">HTTPS</span>
+                    <input id="clone-https" type="text" class="form-control font-monospace" value="{{ repo.https_url }}" readonly>
+                    <button class="btn-outline theme-secondary" type="button" data-copy="#clone-https" aria-label="Copy HTTPS URL"><i data-lucide="copy" aria-hidden="true"></i></button>
+                </div>
+                <pre class="p-4 mb-0 bg-1 border rounded-5 overflow-x-auto"><code>git remote add origin {{ repo.https_url }}
+git push -u origin {{ branch }}</code></pre>
+            </div>
+        </div>
+    {% else %}
+    <div class="row g-7">
+        <div class="col-12 lg:col-9 d-flex flex-column gap-5">
+
+            {# Toolbar: branch switcher, counts, go to file, clone #}
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div>
+                    <button class="btn-outline theme-secondary btn-sm" type="button" data-bs-toggle="menu" aria-expanded="false">
+                        <i data-lucide="git-branch" aria-hidden="true"></i>{{ branch }}<i data-lucide="chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="menu" style="--bs-menu-min-width: 16rem">
+                        <div class="menu-header">Switch branch</div>
+                        {% for item in branches %}
+                            {# TODO: link to the tree view for this branch. #}
+                            <a class="menu-item{% if item.name == branch %} selected{% endif %}" href="#">
+                                <i data-lucide="git-branch" class="menu-item-icon fg-3" aria-hidden="true"></i>
+                                <span class="text-truncate">{{ item.name }}</span>
+                                {% if item.name == repo.default_branch %}<span class="badge badge-outline theme-secondary">default</span>{% endif %}
+                                <i data-lucide="check" class="menu-item-check" aria-hidden="true"></i>
+                            </a>
+                        {% endfor %}
+                        <hr class="menu-divider">
+                        <a class="menu-item" href="#"><i data-lucide="list" class="menu-item-icon" aria-hidden="true"></i>View all branches</a>
+                    </div>
+                </div>
+
+                <a href="#" class="btn-subtle btn-sm d-none sm:d-inline-flex"><i data-lucide="git-branch" aria-hidden="true"></i><strong>{{ branches|length }}</strong>{% if branches|length == 1 %}branch{% else %}branches{% endif %}</a>
+                <a href="#" class="btn-subtle btn-sm d-none sm:d-inline-flex"><i data-lucide="tag" aria-hidden="true"></i><strong>{{ tags|length }}</strong>{% if tags|length == 1 %}tag{% else %}tags{% endif %}</a>
+                <a href="{% url 'repository-commits-view' owner=kwargs.owner slug=kwargs.slug %}" class="btn-subtle btn-sm d-none sm:d-inline-flex"><i data-lucide="history" aria-hidden="true"></i><strong>{{ commit_count }}</strong>{% if commit_count == 1 %}commit{% else %}commits{% endif %}</a>
+
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    <div class="input-group input-group-sm w-auto d-none md:d-flex">
+                        <span class="input-group-text"><i data-lucide="search" aria-hidden="true"></i></span>
+                        <input type="search" class="form-control" placeholder="Go to file" aria-label="Go to file">
+                    </div>
+
+                    <div>
+                        <button class="btn-solid theme-primary btn-sm" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false">
+                            <i data-lucide="code" aria-hidden="true"></i>Clone<i data-lucide="chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div class="menu" style="--bs-menu-min-width: 26rem">
+                            <div class="d-flex flex-column gap-3 p-3">
+                                <div>
+                                    <label class="fs-xs fw-semibold fg-2 mb-1" for="clone-https">HTTPS</label>
+                                    <div class="input-group input-group-sm">
+                                        <input id="clone-https" type="text" class="form-control font-monospace" value="{{ repo.https_url }}" readonly>
+                                        <button class="btn-outline theme-secondary" type="button" data-copy="#clone-https" aria-label="Copy HTTPS URL"><i data-lucide="copy" aria-hidden="true"></i></button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="fs-xs fw-semibold fg-2 mb-1" for="clone-ssh">SSH</label>
+                                    <div class="input-group input-group-sm">
+                                        <input id="clone-ssh" type="text" class="form-control font-monospace" value="{{ repo.ssh_url }}" readonly>
+                                        <button class="btn-outline theme-secondary" type="button" data-copy="#clone-ssh" aria-label="Copy SSH URL"><i data-lucide="copy" aria-hidden="true"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr class="menu-divider">
+                            <a class="menu-item" href="{% url 'repository-archive-view' owner=kwargs.owner slug=kwargs.slug format='zip' %}"><i data-lucide="file-archive" class="menu-item-icon" aria-hidden="true"></i>Download ZIP</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# File tree with the latest commit on top #}
+            <div class="card overflow-hidden">
+                <div class="card-header flex-row align-items-center gap-3">
+                    <span class="avatar avatar-xs fw-semibold flex-shrink-0">{{ last_commit.author|slice:":1"|upper }}</span>
+                    <span class="fw-semibold flex-shrink-0">{{ last_commit.author }}</span>
+                    {# TODO: link to the commit page. #}
+                    <a href="#" class="link-subtle fg-2 text-truncate">{{ last_commit.summary }}</a>
+                    <div class="ms-auto d-flex align-items-center gap-3 flex-shrink-0 fs-xs fg-3">
+                        <a href="#" class="link-subtle fg-3 font-monospace d-none sm:d-inline" title="{{ last_commit.id }}">{{ last_commit.short_id }}</a>
+                        <time class="d-none sm:d-inline" datetime="{{ last_commit.committed_at|date:'c' }}" title="{{ last_commit.committed_at }}">{{ last_commit.committed_at|naturaltime }}</time>
+                    </div>
+                </div>
+
+                <div class="list-group list-group-flush">
+                    {% for entry in entries %}
+                        <div class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+                            {% if entry.type == 'directory' %}
+                                <i data-lucide="folder" class="fg-primary" aria-hidden="true"></i>
+                                <a href="{% url 'repository-tree-view' owner=kwargs.owner slug=kwargs.slug path=branch|add:'/'|add:entry.path %}" class="link-subtle fg-body text-truncate">{{ entry.name }}</a>
+                            {% elif entry.type == 'submodule' %}
+                                {# Points at a commit in another repository: nothing to browse here. #}
+                                <i data-lucide="folder-git-2" class="fg-3" aria-hidden="true"></i>
+                                <span class="text-truncate">{{ entry.name }}</span>
+                                <span class="fs-xs fg-3 font-monospace">@ {{ entry.id|slice:":7" }}</span>
+                            {% else %}
+                                <i data-lucide="{% if entry.type == 'symlink' %}file-symlink{% else %}file{% endif %}" class="fg-3" aria-hidden="true"></i>
+                                <a href="{% url 'repository-blob-view' owner=kwargs.owner slug=kwargs.slug path=branch|add:'/'|add:entry.path %}" class="link-subtle fg-body text-truncate">{{ entry.name }}</a>
+                                <span class="ms-auto fs-xs fg-3 text-nowrap">{{ entry.size|filesizeformat }}</span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# README, shown as plain text. TODO: render Markdown (needs a Markdown library). #}
+            {% if readme %}
+                <div class="card overflow-hidden">
+                    <div class="card-header flex-row align-items-center gap-2 fw-semibold">
+                        <i data-lucide="book-open" class="fg-3" aria-hidden="true"></i>{{ readme.name }}
+                    </div>
+                    <pre class="card-body mb-0 lh-lg" style="white-space: pre-wrap">{{ readme.text }}</pre>
+                </div>
+            {% endif %}
+        </div>
+
+        {# About #}
+        <aside class="col-12 lg:col-3 d-flex flex-column gap-5">
+            <section>
+                <h2 class="fs-sm fw-semibold mb-3">About</h2>
+                <p class="fg-2 mb-0">{{ repo.description|default:"No description provided." }}</p>
+                {% if repo.url %}
+                    <a href="{{ repo.url }}" class="d-inline-flex align-items-center gap-2 fw-semibold text-decoration-none mt-3" rel="nofollow noopener">
+                        <i data-lucide="link" aria-hidden="true"></i><span class="text-truncate">{{ repo.url|cut:"https://"|cut:"http://" }}</span>
+                    </a>
+                {% endif %}
+            </section>
+
+            <ul class="list-unstyled d-flex flex-column gap-2 mb-0 fg-2">
+                {% if readme %}<li class="d-flex align-items-center gap-2"><i data-lucide="book-open" aria-hidden="true"></i>Readme</li>{% endif %}
+                <li class="d-flex align-items-center gap-2"><i data-lucide="git-commit-horizontal" aria-hidden="true"></i><strong class="fg-body">{{ commit_count }}</strong>{% if commit_count == 1 %}commit{% else %}commits{% endif %}</li>
+                <li class="d-flex align-items-center gap-2"><i data-lucide="git-branch" aria-hidden="true"></i><strong class="fg-body">{{ branches|length }}</strong>{% if branches|length == 1 %}branch{% else %}branches{% endif %}</li>
+                <li class="d-flex align-items-center gap-2"><i data-lucide="tag" aria-hidden="true"></i><strong class="fg-body">{{ tags|length }}</strong>{% if tags|length == 1 %}tag{% else %}tags{% endif %}</li>
+            </ul>
+        </aside>
+    </div>
+    {% endif %}
+
+{% endwith %}
 {% endblock content %}
+
+{% block scripts %}
+    <script type="module" src="{% static 'js/repository/source.js' %}"></script>
+{% endblock scripts %}

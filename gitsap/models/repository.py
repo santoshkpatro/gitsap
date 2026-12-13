@@ -174,7 +174,7 @@ class Repository(BaseUUIDTimestampModel):
         return f"ssh://{user}@{host}:{port}/{self.handle}.git"
 
     @property
-    def git(self) -> GitInstance:
+    def git_instance(self) -> GitInstance:
         return GitInstance(path=self.storage_path, default_branch=self.default_branch)
 
 

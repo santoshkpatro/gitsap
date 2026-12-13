@@ -74,6 +74,18 @@ class GitInstance:
             raise RevisionNotFound(f"Branch '{name}' not found")
         return Branch(name=branch.shorthand, commit_id=str(branch.target))
 
+    def count_commits(self, revision: str | None = None) -> int:
+        """
+        Number of commits reachable from `revision` (default branch if not
+        given). Walks the whole history, so it grows with the repository.
+        """
+        if revision is None and self.is_empty:
+            return 0
+        start = self._resolve_commit(revision)
+        # No sorting: the count is the same and the walk is cheapest.
+        walker = self.repo.walk(start.id, pygit2.enums.SortMode.NONE)
+        return sum(1 for _ in walker)
+
     def list_commits(
         self,
         revision: str | None = None,
@@ -177,16 +189,23 @@ class GitInstance:
             raise NotADirectory(f"'{path}' is not a directory")
 
         base = "/".join(self._normalize_path(path))
-        entries = [
-            TreeEntry(
-                name=entry.name,
-                path=f"{base}/{entry.name}" if base else entry.name,
-                type=self._entry_type(entry.filemode),
-                id=str(entry.id),
-                mode=entry.filemode,
+        entries = []
+        for entry in tree:
+            entry_type = self._entry_type(entry.filemode)
+            size = None
+            if entry_type in (EntryType.FILE, EntryType.SYMLINK):
+                # Reads only the object header, not the file content.
+                _, size = self.repo.odb.read_header(entry.id)
+            entries.append(
+                TreeEntry(
+                    name=entry.name,
+                    path=f"{base}/{entry.name}" if base else entry.name,
+                    type=entry_type,
+                    id=str(entry.id),
+                    mode=entry.filemode,
+                    size=size,
+                )
             )
-            for entry in tree
-        ]
         entries.sort(key=lambda e: (not e.is_directory, e.name.lower()))
         return entries
 

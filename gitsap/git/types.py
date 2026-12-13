@@ -21,6 +21,9 @@ class TreeEntry:
     id: str
     # Git file mode, e.g. 0o100644 (file) or 0o100755 (executable).
     mode: int
+    # Size in bytes for files and symlinks; None for directories and
+    # submodules (a directory's size would need its whole subtree).
+    size: int | None = None
 
     @property
     def is_directory(self) -> bool:
