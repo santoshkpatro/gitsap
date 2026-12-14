@@ -77,7 +77,18 @@
             </aside>
 
             {# Bootstrap 6 spacing scale: p-7 = 1.5rem (p-4 is only 0.75rem now). #}
-            <main class="repo-main flex-grow-1 min-w-0 overflow-y-auto p-7">
+            {# A page with a sticky header overrides main_padding: no top padding here, pt-7 on the header. #}
+            <main class="repo-main flex-grow-1 min-w-0 overflow-y-auto {% block main_padding %}p-7{% endblock main_padding %}">
+                {% if messages %}
+                    <div class="d-flex flex-column gap-3 mb-5">
+                        {% for message in messages %}
+                            <div class="alert theme-{{ message.level_tag }} align-items-center mb-0" role="alert">
+                                <span class="flex-grow-1">{{ message }}</span>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
                 {% block content %}{% endblock content %}
             </main>
         </div>

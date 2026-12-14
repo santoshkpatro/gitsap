@@ -1,0 +1,103 @@
+{% extends '_layouts/repository.html' %}
+{% load humanize %}
+
+{% block title %}{{ issue.summary }} · Issue #{{ issue.number }} · {{ request.repository.handle }}{% endblock title %}
+
+{% block content %}
+{% with kwargs=request.resolver_match.kwargs thread=issue.thread %}
+<div class="d-flex flex-column gap-5">
+
+    <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a class="breadcrumb-link" href="{% url 'repository-issues-view' owner=kwargs.owner slug=kwargs.slug %}">Issues</a>
+            </li>
+            <li class="breadcrumb-divider" aria-hidden="true"></li>
+            <li class="breadcrumb-item">
+                <span class="breadcrumb-link active fw-semibold" aria-current="page">#{{ issue.number }}</span>
+            </li>
+        </ol>
+    </nav>
+
+    {# Header: summary, state and who opened it. #}
+    <div class="d-flex flex-column gap-3 pb-5 border-bottom">
+        <h1 class="fs-xl fw-semibold mb-0 text-break">
+            {{ issue.summary }} <span class="fw-normal fg-3">#{{ issue.number }}</span>
+        </h1>
+        <div class="d-flex flex-wrap align-items-center gap-2 fs-sm fg-2">
+            {% if issue.state == 'closed' %}
+                <span class="badge badge-lg theme-secondary"><i data-lucide="circle-check" aria-hidden="true"></i> Closed</span>
+            {% else %}
+                <span class="badge badge-lg theme-primary"><i data-lucide="circle-dot" aria-hidden="true"></i> Open</span>
+            {% endif %}
+            <span>
+                <strong class="fg-body">{{ issue.author.username|default:"ghost" }}</strong>
+                opened this issue <span title="{{ issue.created_at }}">{{ issue.created_at|naturaltime }}</span>
+                · {{ thread.total_comments }} comment{{ thread.total_comments|pluralize }}
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-7">
+        {# Timeline: the description, then every comment and action, oldest first. #}
+        <div class="col-12 lg:col-9 d-flex flex-column gap-5">
+
+            {% if not timeline or timeline.0.kind != 'message' %}
+                <div class="card">
+                    <div class="card-header flex-row align-items-center gap-2 fs-sm fg-2">
+                        <span class="avatar avatar-xs fw-semibold">{{ issue.author.username|default:"?"|slice:":1"|upper }}</span>
+                        <strong class="fg-body">{{ issue.author.username|default:"ghost" }}</strong>
+                        opened <span title="{{ issue.created_at }}">{{ issue.created_at|naturaltime }}</span>
+                    </div>
+                    <div class="card-body fg-3 fst-italic">No description provided.</div>
+                </div>
+            {% endif %}
+
+            {% for comment in timeline %}
+                {% if comment.kind == 'message' %}
+                    {% include 'repository/issues/_timeline_message.html' %}
+                {% else %}
+                    {% include 'repository/issues/_timeline_action.html' %}
+                {% endif %}
+            {% endfor %}
+
+            {% if thread.locked_at %}
+                <div class="alert theme-warning mb-0 align-items-center" role="status">
+                    <i data-lucide="lock" aria-hidden="true"></i>
+                    <span>This conversation has been locked. Only collaborators can comment.</span>
+                </div>
+            {% endif %}
+        </div>
+
+        {# Sidebar: placeholders for now; editing comes later. #}
+        <aside class="col-12 lg:col-3 d-flex flex-column gap-5 fs-sm" aria-label="Issue details">
+            <section class="d-flex flex-column gap-2 pb-5 border-bottom">
+                <h2 class="fs-xs fw-semibold fg-2 mb-0">Assignees</h2>
+                {% for user in issue.assignees.all %}
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="avatar avatar-xs fw-semibold">{{ user.username|slice:":1"|upper }}</span>
+                        <span>{{ user.username }}</span>
+                    </div>
+                {% empty %}
+                    <span class="fg-3">No one assigned</span>
+                {% endfor %}
+            </section>
+
+            <section class="d-flex flex-column gap-2 pb-5 border-bottom">
+                <h2 class="fs-xs fw-semibold fg-2 mb-0">Labels</h2>
+                <span class="fg-3">None yet</span>
+            </section>
+
+            <section class="d-flex flex-column gap-2">
+                <h2 class="fs-xs fw-semibold fg-2 mb-0">{{ participants|length }} participant{{ participants|length|pluralize }}</h2>
+                <div class="avatar-stack avatar-stack-xs align-self-start">
+                    {% for user in participants %}
+                        <span class="avatar avatar-xs fw-semibold" title="{{ user.username }}">{{ user.username|slice:":1"|upper }}</span>
+                    {% endfor %}
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>
+{% endwith %}
+{% endblock content %}

@@ -1,0 +1,59 @@
+{% extends '_layouts/repository.html' %}
+
+{% block title %}New issue · {{ request.repository.handle }}{% endblock title %}
+
+{% block content %}
+{% with kwargs=request.resolver_match.kwargs %}
+<div class="row justify-content-center">
+    <div class="col-12 lg:col-9 d-flex flex-column gap-5">
+
+        <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a class="breadcrumb-link" href="{% url 'repository-issues-view' owner=kwargs.owner slug=kwargs.slug %}">Issues</a>
+                </li>
+                <li class="breadcrumb-divider" aria-hidden="true"></li>
+                <li class="breadcrumb-item">
+                    <span class="breadcrumb-link active fw-semibold" aria-current="page">New issue</span>
+                </li>
+            </ol>
+        </nav>
+
+        {# novalidate: errors come from the Django form, not the browser. #}
+        <form method="post" novalidate class="card">
+            {% csrf_token %}
+
+            <div class="card-body d-flex flex-column gap-5">
+                {% for error in form.non_field_errors %}
+                    <div class="alert theme-danger mb-0" role="alert">{{ error }}</div>
+                {% endfor %}
+
+                <div class="form-group">
+                    <label class="form-label fw-semibold" for="{{ form.summary.id_for_label }}">Summary</label>
+                    {{ form.summary }}
+                    {% if form.summary.errors %}<div class="invalid-feedback" id="{{ form.summary.auto_id }}_error">{{ form.summary.errors|join:" " }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label fw-semibold" for="{{ form.body.id_for_label }}">Description <span class="fw-normal fg-3">(optional)</span></label>
+                    {{ form.body }}
+                    {% if form.body.errors %}<div class="invalid-feedback" id="{{ form.body.auto_id }}_error">{{ form.body.errors|join:" " }}</div>{% endif %}
+                    <div class="form-text d-flex align-items-center gap-1 fg-3">
+                        <i data-lucide="file-text" aria-hidden="true"></i> Markdown is supported.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer d-flex justify-content-end gap-2">
+                <a class="btn-outline theme-secondary" href="{% url 'repository-issues-view' owner=kwargs.owner slug=kwargs.slug %}">
+                    <i data-lucide="x" aria-hidden="true"></i> Cancel
+                </a>
+                <button class="btn-solid theme-primary" type="submit">
+                    <i data-lucide="circle-dot" aria-hidden="true"></i> Create issue
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endwith %}
+{% endblock content %}

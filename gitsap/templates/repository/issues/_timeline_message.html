@@ -1,0 +1,19 @@
+{# A written comment. The first one, by the issue's author, is the description. #}
+{% load humanize %}
+<div class="card" id="comment-{{ comment.id }}">
+    <div class="card-header flex-row align-items-center gap-2 fs-sm fg-2">
+        <span class="avatar avatar-xs fw-semibold">{{ comment.author.username|default:"?"|slice:":1"|upper }}</span>
+        <strong class="fg-body">{{ comment.author.username|default:"ghost" }}</strong>
+        <a class="link-subtle fg-2" href="#comment-{{ comment.id }}" title="{{ comment.created_at }}">commented {{ comment.created_at|naturaltime }}</a>
+        {% if comment.edited_at %}<span class="fg-3">· edited</span>{% endif %}
+        {% if comment.author_id and comment.author_id == issue.author_id %}
+            <span class="badge badge-outline theme-secondary ms-auto">Author</span>
+        {% endif %}
+    </div>
+    {% if comment.deleted_at %}
+        <div class="card-body fg-3 fst-italic">This comment was deleted.</div>
+    {% else %}
+        {# Plain text for now. TODO: render Markdown (needs a Markdown library). #}
+        <div class="card-body text-break">{{ comment.message_body|linebreaksbr }}</div>
+    {% endif %}
+</div>

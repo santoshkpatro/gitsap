@@ -14,6 +14,8 @@ import os
 import tomllib
 from pathlib import Path
 
+from django.contrib.messages import constants as messages_constants
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -172,3 +174,8 @@ MAILERS = {
 }
 
 AUTH_USER_MODEL = "gitsap.User"
+
+# Django message levels as Bootstrap theme names (alert theme-success, ...).
+MESSAGE_TAGS = {
+    messages_constants.ERROR: "danger",
+}

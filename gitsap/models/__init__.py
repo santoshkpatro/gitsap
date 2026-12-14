@@ -3,7 +3,9 @@ from gitsap.models.choices import (
     RepoBaseRole,
     RepositoryVisibility,
     IssueState,
-    PullRequestState
+    PullRequestState,
+    ThreadKind,
+    CommentKind,
 )
 
 from gitsap.models.site_setting import SiteSetting
@@ -13,3 +15,4 @@ from gitsap.models.repository import Repository, RepositoryMembership
 from gitsap.models.issue import Issue, IssueAssignee
 from gitsap.models.pull_request import PullRequest
 from gitsap.models.thread import Thread
+from gitsap.models.comment import Comment

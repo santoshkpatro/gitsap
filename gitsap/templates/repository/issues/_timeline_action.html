@@ -1,0 +1,25 @@
+{# One line for an action, e.g. "santosh added the bug label 2 hours ago". Details are in action_body. #}
+{% load humanize %}
+{% with data=comment.action_body type=comment.action_body.type %}
+<div class="d-flex align-items-center gap-2 ps-3 fs-sm fg-2" id="comment-{{ comment.id }}">
+    <span class="avatar avatar-xs flex-shrink-0">
+        <i data-lucide="{% if type == 'closed' %}circle-check{% elif type == 'reopened' %}circle-dot{% elif type == 'labeled' or type == 'unlabeled' %}tag{% elif type == 'assigned' or type == 'unassigned' %}user{% elif type == 'renamed' %}pencil{% elif type == 'locked' %}lock{% elif type == 'unlocked' %}lock-open{% elif type == 'referenced' %}link{% else %}activity{% endif %}" aria-hidden="true"></i>
+    </span>
+    <span class="min-w-0">
+        <strong class="fg-body">{{ comment.author.username|default:"ghost" }}</strong>
+        {% if type == 'closed' %}closed this
+        {% elif type == 'reopened' %}reopened this
+        {% elif type == 'labeled' %}added the <span class="badge badge-outline theme-secondary">{{ data.label.name }}</span> label
+        {% elif type == 'unlabeled' %}removed the <span class="badge badge-outline theme-secondary">{{ data.label.name }}</span> label
+        {% elif type == 'assigned' %}assigned <strong class="fg-body">{{ data.user.username }}</strong>
+        {% elif type == 'unassigned' %}unassigned <strong class="fg-body">{{ data.user.username }}</strong>
+        {% elif type == 'renamed' %}changed the title from <del>{{ data.from }}</del> to <strong class="fg-body">{{ data.to }}</strong>
+        {% elif type == 'locked' %}locked this conversation
+        {% elif type == 'unlocked' %}unlocked this conversation
+        {% elif type == 'referenced' %}referenced this {% if data.source == 'commit' %}in commit <code>{{ data.id|slice:":7" }}</code>{% else %}from #{{ data.number }}{% endif %}
+        {% else %}updated this
+        {% endif %}
+        <a class="link-subtle fg-3" href="#comment-{{ comment.id }}" title="{{ comment.created_at }}">{{ comment.created_at|naturaltime }}</a>
+    </span>
+</div>
+{% endwith %}

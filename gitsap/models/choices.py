@@ -28,3 +28,8 @@ class PullRequestState(TextChoices):
 class ThreadKind(TextChoices):
     PULL_REQUEST = ("pull_request", "Pull Request")
     ISSUE = ("issue", "Issue")
+
+
+class CommentKind(TextChoices):
+    MESSAGE = ("message", "Message")
+    ACTION = ("action", "Action")

@@ -1,6 +1,127 @@
 {% extends '_layouts/repository.html' %}
+{% load humanize %}
 
 {% block title %}Issues · {{ request.repository.handle }}{% endblock title %}
 
+{% block main_padding %}px-7 pb-7{% endblock main_padding %}
+
 {% block content %}
+{% with kwargs=request.resolver_match.kwargs %}
+{# The heading and toolbar stick to the top while the page scrolls the issues. #}
+<div class="d-flex flex-column">
+
+    <div class="d-flex flex-column gap-4 pt-7 pb-4 border-bottom sticky-top bg-body">
+        <div class="d-flex align-items-center gap-3">
+            <h1 class="fs-xl fw-semibold mb-0">Issues</h1>
+            {% if 'issue_write' in request.scopes %}
+                <a class="btn-solid btn-sm theme-primary ms-auto" href="{% url 'repository-issue-new-view' owner=kwargs.owner slug=kwargs.slug %}">
+                    <i data-lucide="plus" aria-hidden="true"></i> New issue
+                </a>
+            {% endif %}
+        </div>
+
+        {# Toolbar: Open / Closed, search (keeps the state and sort), sort menu. #}
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="btn-group" role="group" aria-label="Issue state">
+                <a class="btn-outline theme-secondary btn-sm{% if state == 'open' %} active{% endif %}" href="{% querystring state='open' page=None %}"{% if state == 'open' %} aria-current="page"{% endif %}>
+                    <i data-lucide="circle-dot" aria-hidden="true"></i> {{ open_count }} Open
+                </a>
+                <a class="btn-outline theme-secondary btn-sm{% if state == 'closed' %} active{% endif %}" href="{% querystring state='closed' page=None %}"{% if state == 'closed' %} aria-current="page"{% endif %}>
+                    <i data-lucide="circle-check" aria-hidden="true"></i> {{ closed_count }} Closed
+                </a>
+            </div>
+
+            <form method="get" role="search" class="flex-grow-1">
+                <input type="hidden" name="state" value="{{ state }}">
+                <input type="hidden" name="sort" value="{{ sort }}">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i data-lucide="search" aria-hidden="true"></i></span>
+                    <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search issues by summary or #number" aria-label="Search issues">
+                </div>
+            </form>
+
+            <div>
+                <button class="btn-outline theme-secondary btn-sm" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false">
+                    <i data-lucide="arrow-down-up" aria-hidden="true"></i> {{ sort_label }} <i data-lucide="chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="menu">
+                    <div class="menu-header">Sort by</div>
+                    {% for item in sorts %}
+                        <a class="menu-item{% if item.key == sort %} selected{% endif %}" href="{% querystring sort=item.key page=None %}">
+                            <span>{{ item.label }}</span>
+                            <i data-lucide="check" class="menu-item-check" aria-hidden="true"></i>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Only the issues scroll. #}
+    <div>
+        <div class="list-group list-group-flush">
+            {% for issue in issues %}
+                <div class="list-group-item list-group-item-action d-flex align-items-start gap-3 py-3">
+                    {% if issue.state == 'closed' %}
+                        <i data-lucide="circle-check" class="fg-3 mt-1" aria-label="Closed"></i>
+                    {% else %}
+                        <i data-lucide="circle-dot" class="fg-primary mt-1" aria-label="Open"></i>
+                    {% endif %}
+
+                    <div class="d-flex flex-column gap-1 min-w-0 flex-grow-1">
+                        <a class="link-subtle fw-semibold fg-body" href="{% url 'repository-issue-detail-view' owner=kwargs.owner slug=kwargs.slug number=issue.number %}">{{ issue.summary }}</a>
+                        <span class="fs-xs fg-3">
+                            #{{ issue.number }} opened <span title="{{ issue.created_at }}">{{ issue.created_at|naturaltime }}</span>
+                            by {{ issue.author.username|default:"ghost" }}
+                        </span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 flex-shrink-0 fs-sm fg-3">
+                        {% if issue.assignees.all %}
+                            <div class="avatar-stack avatar-stack-xs">
+                                {% for user in issue.assignees.all %}
+                                    <span class="avatar avatar-xs fw-semibold" title="Assigned to {{ user.username }}">{{ user.username|slice:":1"|upper }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        {% if issue.thread.total_comments %}
+                            <span class="d-inline-flex align-items-center gap-1" title="{{ issue.thread.total_comments }} comment{{ issue.thread.total_comments|pluralize }}">
+                                <i data-lucide="message-square" aria-hidden="true"></i> {{ issue.thread.total_comments }}
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="list-group-item text-center py-7 d-flex flex-column align-items-center gap-2">
+                    <i data-lucide="{% if q %}search-x{% else %}circle-dot{% endif %}" class="fg-3" aria-hidden="true"></i>
+                    <span class="fw-semibold">
+                        {% if q %}No {{ state }} issues match “{{ q }}”{% else %}No {{ state }} issues{% endif %}
+                    </span>
+                    {% if q %}
+                        <a class="fs-sm" href="{% querystring q=None page=None %}">Clear search</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if page.paginator.num_pages > 1 %}
+        <nav aria-label="Issue pages" class="d-flex justify-content-center mt-5">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item{% if not page.has_previous %} disabled{% endif %}">
+                    <a class="page-link" href="{% if page.has_previous %}{% querystring page=page.previous_page_number %}{% else %}#{% endif %}" aria-label="Previous page"><i data-lucide="chevron-left" aria-hidden="true"></i></a>
+                </li>
+                {% for number in page.paginator.page_range %}
+                    <li class="page-item{% if number == page.number %} active{% endif %}">
+                        <a class="page-link" href="{% querystring page=number %}"{% if number == page.number %} aria-current="page"{% endif %}>{{ number }}</a>
+                    </li>
+                {% endfor %}
+                <li class="page-item{% if not page.has_next %} disabled{% endif %}">
+                    <a class="page-link" href="{% if page.has_next %}{% querystring page=page.next_page_number %}{% else %}#{% endif %}" aria-label="Next page"><i data-lucide="chevron-right" aria-hidden="true"></i></a>
+                </li>
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endwith %}
 {% endblock content %}
