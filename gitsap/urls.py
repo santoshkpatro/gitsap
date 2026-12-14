@@ -9,7 +9,12 @@ from gitsap.views.repository.collaborators import RepositoryCollaboratorsView
 from gitsap.views.repository.commits import RepositoryCommitsView
 from gitsap.views.repository.compare import RepositoryCompareView
 from gitsap.views.repository.environments import RepositoryEnvironmentsView
-from gitsap.views.repository.issues import RepositoryIssueDetailView, RepositoryIssueNewView, RepositoryIssuesView
+from gitsap.views.repository.issues import (
+    RepositoryIssueCommentView,
+    RepositoryIssueDetailView,
+    RepositoryIssueNewView,
+    RepositoryIssuesView,
+)
 from gitsap.views.repository.monitoring import RepositoryMonitoringView
 from gitsap.views.repository.pipelines import RepositoryPipelinesView
 from gitsap.views.repository.pulls import RepositoryPullsView
@@ -34,6 +39,7 @@ repo_urlpatterns = [
     path("<str:slug>/issues/", RepositoryIssuesView.as_view(), name="repository-issues-view"),
     path("<str:slug>/issues/new/", RepositoryIssueNewView.as_view(), name="repository-issue-new-view"),
     path("<str:slug>/issues/<int:number>/", RepositoryIssueDetailView.as_view(), name="repository-issue-detail-view"),
+    path("<str:slug>/issues/<int:number>/comments/", RepositoryIssueCommentView.as_view(), name="repository-issue-comment-view"),
     path("<str:slug>/compare/", RepositoryCompareView.as_view(), name="repository-compare-view"),
     path("<str:slug>/pulls/", RepositoryPullsView.as_view(), name="repository-pulls-view"),
     path("<str:slug>/commits/", RepositoryCommitsView.as_view(), name="repository-commits-view"),

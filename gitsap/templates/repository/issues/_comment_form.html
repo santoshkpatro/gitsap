@@ -1,0 +1,25 @@
+{# New comment. novalidate: errors come from the Django form, not the browser. #}
+{% with kwargs=request.resolver_match.kwargs %}
+<form method="post" action="{% url 'repository-issue-comment-view' owner=kwargs.owner slug=kwargs.slug number=issue.number %}" novalidate class="card" id="new-comment">
+    {% csrf_token %}
+    <div class="card-header flex-row align-items-center gap-2 fs-sm fg-2">
+        <span class="avatar avatar-xs fw-semibold">{{ user.username|slice:":1"|upper }}</span>
+        <strong class="fg-body">Add a comment</strong>
+    </div>
+    <div class="card-body">
+        <div class="form-group">
+            <label class="visually-hidden" for="{{ form.body.id_for_label }}">Comment</label>
+            {{ form.body }}
+            {% if form.body.errors %}<div class="invalid-feedback" id="{{ form.body.auto_id }}_error">{{ form.body.errors|join:" " }}</div>{% endif %}
+        </div>
+    </div>
+    <div class="card-footer d-flex align-items-center gap-2">
+        <span class="d-inline-flex align-items-center gap-1 fs-xs fg-3">
+            <i data-lucide="file-text" aria-hidden="true"></i> Markdown is supported.
+        </span>
+        <button class="btn-solid btn-sm theme-primary ms-auto" type="submit">
+            <i data-lucide="message-square" aria-hidden="true"></i> Comment
+        </button>
+    </div>
+</form>
+{% endwith %}
