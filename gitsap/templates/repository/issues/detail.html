@@ -85,10 +85,15 @@
             {% endif %}
         </div>
 
-        {# Sidebar: placeholders for now; editing comes later. #}
+        {# Sidebar: assignees (editable by those who can manage issues) and labels. #}
         <aside class="col-12 lg:col-3 d-flex flex-column gap-5 fs-sm" aria-label="Issue details">
             <section class="d-flex flex-column gap-2 pb-5 border-bottom">
-                <h2 class="fs-xs fw-semibold fg-2 mb-0">Assignees</h2>
+                <div class="d-flex align-items-center gap-1">
+                    <h2 class="fs-xs fw-semibold fg-2 mb-0">Assignees</h2>
+                    {% if can_assign %}
+                        {% include 'repository/issues/_assignees_form.html' %}
+                    {% endif %}
+                </div>
                 {% for user in issue.assignees.all %}
                     <div class="d-flex align-items-center gap-2">
                         <span class="avatar avatar-xs fw-semibold">{{ user.username|slice:":1"|upper }}</span>
@@ -99,19 +104,11 @@
                 {% endfor %}
             </section>
 
-            <section class="d-flex flex-column gap-2 pb-5 border-bottom">
+            <section class="d-flex flex-column gap-2">
                 <h2 class="fs-xs fw-semibold fg-2 mb-0">Labels</h2>
                 <span class="fg-3">None yet</span>
             </section>
 
-            <section class="d-flex flex-column gap-2">
-                <h2 class="fs-xs fw-semibold fg-2 mb-0">{{ participants|length }} participant{{ participants|length|pluralize }}</h2>
-                <div class="avatar-stack avatar-stack-xs align-self-start">
-                    {% for user in participants %}
-                        <span class="avatar avatar-xs fw-semibold" title="{{ user.username }}">{{ user.username|slice:":1"|upper }}</span>
-                    {% endfor %}
-                </div>
-            </section>
         </aside>
     </div>
 </div>

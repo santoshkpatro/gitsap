@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -7,9 +8,10 @@ from django.views import View
 
 from gitsap.decorators import requires
 from gitsap.forms.comment_form import CommentForm
+from gitsap.forms.issue_assignees_form import IssueAssigneesForm
 from gitsap.forms.issue_form import IssueForm
 from gitsap.mixins import RepositoryMixin
-from gitsap.models import Comment, Issue, Thread
+from gitsap.models import Comment, Issue, IssueAssignee, Thread, User
 from gitsap.models.choices import CommentKind, ThreadKind
 from gitsap.scopes import Scope
 from gitsap.services.repository_issue_list_service import RepositoryIssueListService
@@ -69,21 +71,37 @@ class RepositoryIssueDetailView(RepositoryMixin, View):
             issue.thread.comments.select_related("author").order_by("created_at")
         )
 
-        # Everyone who opened the issue or took part in it, in order of appearance.
-        participants = {}
-        for user in [issue.author, *(comment.author for comment in timeline)]:
-            if user:
-                participants.setdefault(user.id, user)
-
         can_comment = self.can_comment(request, issue)
+        can_assign = self.can_assign(request)
         return {
             "issue": issue,
             "timeline": timeline,
-            "participants": list(participants.values()),
             "can_comment": can_comment,
             "form": (form or CommentForm()) if can_comment else None,
+            "can_assign": can_assign,
+            "assignable_users": (
+                self.get_assignable_users(request.repository) if can_assign else []
+            ),
+            "assignee_ids": {user.id for user in issue.assignees.all()},
             "active_nav": "issues",
         }
+
+    def can_assign(self, request):
+        """Signed-in users who can read, write and manage issues can change the assignees."""
+        return request.user.is_authenticated and {
+            Scope.issue_read,
+            Scope.issue_write,
+            Scope.issue_manage,
+        } <= request.scopes
+
+    def get_assignable_users(self, repository):
+        """People with access to the repository: its owner, members and team members."""
+        condition = Q(repository_memberships__repository=repository)
+        if repository.user_id:
+            condition |= Q(id=repository.user_id)
+        if repository.team_id:
+            condition |= Q(team_memberships__team_id=repository.team_id)
+        return User.objects.filter(condition).distinct().order_by("username")
 
 
 class RepositoryIssueCommentView(RepositoryIssueDetailView):
@@ -119,6 +137,66 @@ class RepositoryIssueCommentView(RepositoryIssueDetailView):
             kwargs={"owner": kwargs["owner"], "slug": kwargs["slug"], "number": number},
         )
         return redirect(f"{url}#comment-{comment.id}")
+
+
+class RepositoryIssueAssigneesView(RepositoryIssueDetailView):
+    """
+    URL: /<owner>/<slug>/issues/<number>/assignees/ (POST only)
+
+    Receives the full list of assignees the issue should have, adds and
+    removes the differences, records an action for each, and reloads the issue.
+    """
+
+    http_method_names = ["post"]
+
+    @requires(Scope.issue_read, Scope.issue_write, Scope.issue_manage)
+    def post(self, request, number, **kwargs):
+        issue = self.get_issue(request, number)
+        if not self.can_assign(request):
+            raise Http404
+
+        issue_url = reverse(
+            "repository-issue-detail-view",
+            kwargs={"owner": kwargs["owner"], "slug": kwargs["slug"], "number": number},
+        )
+        form = IssueAssigneesForm(
+            request.POST,
+            assignable_users=self.get_assignable_users(request.repository),
+        )
+        if not form.is_valid():
+            # The picker lives in a menu, so show the error as a message instead.
+            for error in form.errors.get("assignees", []):
+                messages.error(request, error)
+            return redirect(issue_url)
+
+        # Compare the submitted list with the current one.
+        wanted = set(form.cleaned_data["assignees"])
+        current = set(issue.assignees.all())
+        added = wanted - current
+        removed = current - wanted
+
+        with transaction.atomic():
+            for user in added:
+                IssueAssignee.objects.create(issue=issue, user=user)
+                self.add_action(request, issue, "assigned", user)
+
+            for user in removed:
+                IssueAssignee.objects.filter(issue=issue, user=user).delete()
+                self.add_action(request, issue, "unassigned", user)
+
+        return redirect(issue_url)
+
+    def add_action(self, request, issue, type_, user):
+        """Record "<request.user> assigned/unassigned <user>" in the timeline."""
+        Comment.objects.create(
+            thread=issue.thread,
+            author=request.user,
+            kind=CommentKind.ACTION,
+            action_body={
+                "type": type_,
+                "user": {"id": str(user.id), "username": user.username},
+            },
+        )
 
 
 class RepositoryIssueNewView(RepositoryMixin, View):

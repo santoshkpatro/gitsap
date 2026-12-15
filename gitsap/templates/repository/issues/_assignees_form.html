@@ -1,0 +1,30 @@
+{# Pick assignees: Bootstrap's combobox (search + multiple). It adds one hidden "assignees" input per selected user. #}
+{# Bootstrap moves the open menu out of the form, so the Assign button points at it with form="assignees-form". #}
+<form method="post" action="{% url 'repository-issue-assignees-view' owner=request.resolver_match.kwargs.owner slug=request.resolver_match.kwargs.slug number=issue.number %}" class="d-inline-flex" id="assignees-form">
+    {% csrf_token %}
+    <button type="button" class="btn-icon btn-xs btn-text fg-3" title="Edit assignees" aria-label="Edit assignees"
+            data-bs-toggle="combobox" data-bs-multiple="true" data-bs-search="true"
+            data-bs-name="assignees" data-bs-placement="bottom-end">
+        <i data-lucide="pencil" aria-hidden="true"></i>
+        {# The combobox writes the selection summary here; the icon button doesn't show it. #}
+        <span class="combobox-value visually-hidden"></span>
+    </button>
+    <div class="menu" style="width: 20rem; --bs-menu-max-height: 20rem; --bs-menu-overflow-y: auto">
+        <div class="combobox-search">
+            <input type="search" class="form-control form-control-sm combobox-search-input" placeholder="Search people" aria-label="Search people">
+        </div>
+        {% for person in assignable_users %}
+            <div class="menu-item{% if person.id in assignee_ids %} selected{% endif %}" data-bs-value="{{ person.id }}">
+                <span class="avatar avatar-xs fw-semibold">{{ person.username|slice:":1"|upper }}</span>
+                <span class="menu-item-content"><span>{{ person.username }}</span>{% if person.full_name %} <span class="fs-xs fg-3">{{ person.full_name }}</span>{% endif %}</span>
+                <i data-lucide="check" class="menu-item-check" aria-hidden="true"></i>
+            </div>
+        {% endfor %}
+        <div class="combobox-no-results d-none">No people found</div>
+        <div class="sticky-bottom bg-body border-top p-2 mt-1" style="bottom: calc(-1 * var(--bs-menu-padding-y, .25rem))">
+            <button type="submit" form="assignees-form" class="btn-solid btn-sm theme-primary w-100">
+                <i data-lucide="user-plus" aria-hidden="true"></i> Assign
+            </button>
+        </div>
+    </div>
+</form>
