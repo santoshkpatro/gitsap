@@ -9,8 +9,8 @@ from django.utils.text import slugify
 from django.core.exceptions import ValidationError
 
 from gitsap.git import GitInstance
-from gitsap.conf import site_settings
 from gitsap.models.base import BaseUUIDTimestampModel
+from gitsap.models.config import Config
 from gitsap.models.choices import RepositoryVisibility, RepoBaseRole
 
 
@@ -103,7 +103,7 @@ class Repository(BaseUUIDTimestampModel):
         Named by id, not handle, so renaming a repository, user or team
         never has to move it on disk.
         """
-        return Path(site_settings.GIT_STORAGE_PATH) / f"{self.handle}.git"
+        return Path(Config.load.GIT_STORAGE_PATH) / f"{self.handle}.git"
 
     def init_bare_repository(self):
         """
@@ -161,13 +161,13 @@ class Repository(BaseUUIDTimestampModel):
 
     @property
     def https_url(self):
-        return f"{site_settings.APP_URL.rstrip('/')}/{self.handle}.git"
+        return f"{Config.load.APP_URL.rstrip('/')}/{self.handle}.git"
 
     @property
     def ssh_url(self):
-        host = site_settings.SSH_HOST or urlsplit(site_settings.APP_URL).hostname
-        user = site_settings.SSH_USER
-        port = site_settings.SSH_PORT
+        host = Config.load.SSH_HOST or urlsplit(Config.load.APP_URL).hostname
+        user = Config.load.SSH_USER
+        port = Config.load.SSH_PORT
         if port == 22:
             # Short scp-style form: git@host:owner/repo.git
             return f"{user}@{host}:{self.handle}.git"

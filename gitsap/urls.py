@@ -59,13 +59,13 @@ repo_urlpatterns = [
 # System pages live under /-/ ("-" can never be a username), so they can't
 # clash with /<owner>/. Only /login/ sits at the top level.
 system_urlpatterns = [
+    path("accounts/login/", LoginView.as_view(), name="login-view"),
     path("accounts/logout/", LogoutView.as_view(), name="logout-view"),
     path("accounts/avatars/<str:username>.svg", AvatarView.as_view(), name="avatar-view"),
     path("admin/", admin.site.urls),
 ]
 
 urlpatterns = [
-    path("login/", LoginView.as_view(), name="login-view"),
     path("-/", include(system_urlpatterns)),
     # Everything below is /<owner>/...: keep these last, they match any name.
     path("<str:owner>/", DashboardView.as_view(), name="dashboard-view"),

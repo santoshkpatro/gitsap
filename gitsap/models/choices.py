@@ -33,3 +33,8 @@ class ThreadKind(TextChoices):
 class CommentKind(TextChoices):
     MESSAGE = ("message", "Message")
     ACTION = ("action", "Action")
+
+
+class MediaStorage(TextChoices):
+    FILESYSTEM = ("filesystem", "Filesystem")
+    S3 = ("s3", "S3")

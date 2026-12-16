@@ -147,14 +147,14 @@ STATIC_URL = "static/"
 
 # Media (uploaded files)
 # Filesystem vs S3 is chosen at runtime by the MEDIA_STORAGE site setting
-# (gitsap.conf.site_settings); MEDIA_ROOT/MEDIA_URL apply to "filesystem".
+# (Config.load.MEDIA_STORAGE); MEDIA_ROOT/MEDIA_URL apply to "filesystem".
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 STORAGES = {
     "default": {
-        "BACKEND": "gitsap.storage.SiteSettingsStorage",
+        "BACKEND": "gitsap.storage.ConfigStorage",
     },
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
@@ -167,9 +167,9 @@ STORAGES = {
 
 MAILERS = {
     "default": {
-        # SMTP settings come from site settings (gitsap.conf.site_settings),
+        # SMTP settings come from the config table (Config.load.EMAIL_*),
         # editable at runtime. Prints to the console until EMAIL_HOST is set.
-        "BACKEND": "gitsap.mail.SiteSettingsEmailBackend",
+        "BACKEND": "gitsap.mail.ConfigEmailBackend",
     },
 }
 

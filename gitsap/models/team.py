@@ -21,6 +21,7 @@ class Team(BaseUUIDTimestampModel):
 
     class Meta:
         db_table = "teams"
+        constraints = [models.UniqueConstraint(fields=["slug"], name="uq_teams_slug")]
 
     @property
     def avatar_url(self):
@@ -29,7 +30,6 @@ class Team(BaseUUIDTimestampModel):
 
         url = reverse("avatar-view", kwargs={"username": self.slug})
         return f"{url}?v={UserAvatarService.VERSION}"
-        constraints = [models.UniqueConstraint(fields=["slug"], name="uq_teams_slug")]
 
 
 class TeamMembership(BaseUUIDTimestampModel):

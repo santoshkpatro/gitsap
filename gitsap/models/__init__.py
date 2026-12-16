@@ -6,9 +6,10 @@ from gitsap.models.choices import (
     PullRequestState,
     ThreadKind,
     CommentKind,
+    MediaStorage,
 )
 
-from gitsap.models.site_setting import SiteSetting
+from gitsap.models.config import Config
 from gitsap.models.user import User
 from gitsap.models.team import Team, TeamMembership
 from gitsap.models.repository import Repository, RepositoryMembership

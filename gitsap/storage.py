@@ -1,9 +1,9 @@
 """
 Media storage chosen and configured from site settings.
 
-settings.STORAGES["default"] points at SiteSettingsStorage. On every call it
-looks at site_settings.MEDIA_STORAGE and hands the call to either Django's
-FileSystemStorage (settings.MEDIA_ROOT) or S3Storage (S3_* site settings),
+settings.STORAGES["default"] points at ConfigStorage. On every call it
+looks at Config.load.MEDIA_STORAGE and hands the call to either Django's
+FileSystemStorage (settings.MEDIA_ROOT) or S3Storage (the S3_* settings),
 so the choice can change at runtime without a restart.
 
 Switching MEDIA_STORAGE does not move existing files: files saved before
@@ -22,7 +22,6 @@ from django.core.files.base import File
 from django.core.files.storage import FileSystemStorage, Storage
 from django.utils.deconstruct import deconstructible
 
-from gitsap.conf import site_settings
 
 
 @lru_cache(maxsize=4)
@@ -121,29 +120,31 @@ class S3Storage(Storage):
 
 
 def _current_backend():
-    if site_settings.MEDIA_STORAGE == "s3":
-        if not site_settings.S3_BUCKET_NAME:
+    from gitsap.models import Config
+
+    if Config.load.MEDIA_STORAGE == "s3":
+        if not Config.load.S3_BUCKET_NAME:
             raise RuntimeError("MEDIA_STORAGE is 's3' but S3_BUCKET_NAME is not set.")
         client = _s3_client(
-            site_settings.S3_REGION,
-            site_settings.S3_ENDPOINT_URL,
-            site_settings.S3_ACCESS_KEY_ID,
-            site_settings.S3_SECRET_ACCESS_KEY,
-            site_settings.S3_USE_PATH_STYLE,
+            Config.load.S3_REGION,
+            Config.load.S3_ENDPOINT_URL,
+            Config.load.S3_ACCESS_KEY_ID,
+            Config.load.S3_SECRET_ACCESS_KEY,
+            Config.load.S3_USE_PATH_STYLE,
         )
         return S3Storage(
             client,
-            bucket=site_settings.S3_BUCKET_NAME,
-            key_prefix=site_settings.S3_KEY_PREFIX,
-            url_expiry=site_settings.S3_URL_EXPIRY,
+            bucket=Config.load.S3_BUCKET_NAME,
+            key_prefix=Config.load.S3_KEY_PREFIX,
+            url_expiry=Config.load.S3_URL_EXPIRY,
         )
     # Uses settings.MEDIA_ROOT and settings.MEDIA_URL.
     return FileSystemStorage()
 
 
-@deconstructible(path="gitsap.storage.SiteSettingsStorage")
-class SiteSettingsStorage(Storage):
-    """Sends each call to the backend selected by site_settings.MEDIA_STORAGE."""
+@deconstructible(path="gitsap.storage.ConfigStorage")
+class ConfigStorage(Storage):
+    """Sends each call to the backend selected by Config.load.MEDIA_STORAGE."""
 
     def open(self, name, mode="rb"):
         return _current_backend().open(name, mode)
