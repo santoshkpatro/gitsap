@@ -93,7 +93,7 @@ class Repository(BaseUUIDTimestampModel):
     def get_absolute_url(self):
         """The repository's source page, /<owner>/<slug>/."""
         owner, slug = self.handle.split("/", 1)
-        return reverse("repository-source-view", kwargs={"owner": owner, "slug": slug})
+        return reverse("source-view", kwargs={"owner": owner, "slug": slug})
 
     @property
     def storage_path(self):

@@ -14,7 +14,7 @@
         <div class="d-flex align-items-center gap-3">
             <h1 class="fs-xl fw-semibold mb-0">Issues</h1>
             {% if 'issue_write' in request.scopes %}
-                <a class="btn-solid btn-sm theme-primary ms-auto" href="{% url 'repository-issue-new-view' owner=kwargs.owner slug=kwargs.slug %}">
+                <a class="btn-solid btn-sm theme-primary ms-auto" href="{% url 'issue-new-view' owner=kwargs.owner slug=kwargs.slug %}">
                     <i data-lucide="plus" aria-hidden="true"></i> New issue
                 </a>
             {% endif %}
@@ -69,7 +69,7 @@
                     {% endif %}
 
                     <div class="d-flex flex-column gap-1 min-w-0 flex-grow-1">
-                        <a class="link-subtle fw-semibold fg-body" href="{% url 'repository-issue-detail-view' owner=kwargs.owner slug=kwargs.slug number=issue.number %}">{{ issue.summary }}</a>
+                        <a class="link-subtle fw-semibold fg-body" href="{% url 'issue-detail-view' owner=kwargs.owner slug=kwargs.slug number=issue.number %}">{{ issue.summary }}</a>
                         <span class="fs-xs fg-3">
                             #{{ issue.number }} opened <span title="{{ issue.created_at }}">{{ issue.created_at|naturaltime }}</span>
                             by {{ issue.author.username|default:"ghost" }}

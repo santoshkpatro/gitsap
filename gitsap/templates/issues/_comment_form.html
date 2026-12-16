@@ -1,6 +1,6 @@
 {# New comment. novalidate: errors come from the Django form, not the browser. #}
 {% with kwargs=request.resolver_match.kwargs %}
-<form method="post" action="{% url 'repository-issue-comment-view' owner=kwargs.owner slug=kwargs.slug number=issue.number %}" novalidate class="card" id="new-comment">
+<form method="post" action="{% url 'issue-comment-view' owner=kwargs.owner slug=kwargs.slug number=issue.number %}" novalidate class="card" id="new-comment">
     {% csrf_token %}
     <div class="card-header flex-row align-items-center gap-2 fs-sm fg-2">
         {% include '_layouts/_avatar.html' with user=user size='xs' %}

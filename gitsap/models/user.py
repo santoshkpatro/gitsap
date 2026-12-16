@@ -60,7 +60,7 @@ class User(BaseUUIDTimestampModel, AbstractBaseUser):
         the drawing does, so browsers don't keep an old cached picture.
         """
 
-        url = reverse("accounts-avatar-view", kwargs={"username": self.username})
+        url = reverse("avatar-view", kwargs={"username": self.username})
         return f"{url}?v={UserAvatarService.VERSION}"
 
     @property

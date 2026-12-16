@@ -10,7 +10,7 @@
         <nav aria-label="Breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item">
-                    <a class="breadcrumb-link" href="{% url 'repository-issues-view' owner=kwargs.owner slug=kwargs.slug %}">Issues</a>
+                    <a class="breadcrumb-link" href="{% url 'issues-view' owner=kwargs.owner slug=kwargs.slug %}">Issues</a>
                 </li>
                 <li class="breadcrumb-divider" aria-hidden="true"></li>
                 <li class="breadcrumb-item">
@@ -45,7 +45,7 @@
             </div>
 
             <div class="card-footer d-flex justify-content-end gap-2">
-                <a class="btn-outline theme-secondary" href="{% url 'repository-issues-view' owner=kwargs.owner slug=kwargs.slug %}">
+                <a class="btn-outline theme-secondary" href="{% url 'issues-view' owner=kwargs.owner slug=kwargs.slug %}">
                     <i data-lucide="x" aria-hidden="true"></i> Cancel
                 </a>
                 <button class="btn-solid theme-primary" type="submit">

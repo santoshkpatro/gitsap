@@ -177,7 +177,7 @@ AUTH_USER_MODEL = "gitsap.User"
 
 # Where @login_required and similar send signed-out users (a URL name).
 # Django's default, /accounts/login/, no longer exists.
-LOGIN_URL = "accounts-login-view"
+LOGIN_URL = "login-view"
 
 # Django message levels as Bootstrap theme names (alert theme-success, ...).
 MESSAGE_TAGS = {

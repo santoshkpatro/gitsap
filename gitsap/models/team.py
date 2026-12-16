@@ -27,7 +27,7 @@ class Team(BaseUUIDTimestampModel):
         """The team's generated avatar, drawn from its slug (see UserAvatarService)."""
         from gitsap.services.user_avatar_service import UserAvatarService
 
-        url = reverse("accounts-avatar-view", kwargs={"username": self.slug})
+        url = reverse("avatar-view", kwargs={"username": self.slug})
         return f"{url}?v={UserAvatarService.VERSION}"
         constraints = [models.UniqueConstraint(fields=["slug"], name="uq_teams_slug")]
 

@@ -5,14 +5,14 @@
         {# Up one level: the parent folder, or the tree root. #}
         <div class="list-group-item list-group-item-action d-flex align-items-center gap-3">
             <i data-lucide="corner-left-up" class="fg-3" aria-hidden="true"></i>
-            <a href="{% if parent_path %}{% url 'repository-tree-view' owner=kwargs.owner slug=kwargs.slug path=parent_path %}{% else %}{% url 'repository-tree-view' owner=kwargs.owner slug=kwargs.slug %}{% endif %}?{{ revision.query }}" class="link-subtle fg-body" aria-label="Parent folder">..</a>
+            <a href="{% if parent_path %}{% url 'tree-view' owner=kwargs.owner slug=kwargs.slug path=parent_path %}{% else %}{% url 'tree-view' owner=kwargs.owner slug=kwargs.slug %}{% endif %}?{{ revision.query }}" class="link-subtle fg-body" aria-label="Parent folder">..</a>
         </div>
     {% endif %}
     {% for entry in entries %}
         <div class="list-group-item list-group-item-action d-flex align-items-center gap-3">
             {% if entry.type == 'directory' %}
                 <i data-lucide="folder" class="fg-primary" aria-hidden="true"></i>
-                <a href="{% url 'repository-tree-view' owner=kwargs.owner slug=kwargs.slug path=entry.path %}?{{ revision.query }}" class="link-subtle fg-body text-truncate">{{ entry.name }}</a>
+                <a href="{% url 'tree-view' owner=kwargs.owner slug=kwargs.slug path=entry.path %}?{{ revision.query }}" class="link-subtle fg-body text-truncate">{{ entry.name }}</a>
             {% elif entry.type == 'submodule' %}
                 {# Points at a commit in another repository: nothing to browse here. #}
                 <i data-lucide="folder-git-2" class="fg-3" aria-hidden="true"></i>
@@ -20,7 +20,7 @@
                 <span class="fs-xs fg-3 font-monospace">@ {{ entry.id|slice:":7" }}</span>
             {% else %}
                 <i data-lucide="{% if entry.type == 'symlink' %}file-symlink{% else %}file{% endif %}" class="fg-3" aria-hidden="true"></i>
-                <a href="{% url 'repository-blob-view' owner=kwargs.owner slug=kwargs.slug path=entry.path %}?{{ revision.query }}" class="link-subtle fg-body text-truncate">{{ entry.name }}</a>
+                <a href="{% url 'blob-view' owner=kwargs.owner slug=kwargs.slug path=entry.path %}?{{ revision.query }}" class="link-subtle fg-body text-truncate">{{ entry.name }}</a>
                 <span class="ms-auto fs-xs fg-3 text-nowrap">{{ entry.size|filesizeformat }}</span>
             {% endif %}
         </div>

@@ -6,13 +6,13 @@
 {% with repo=request.repository kwargs=request.resolver_match.kwargs %}
 <div class="d-flex flex-column gap-5">
 
-    {% include 'repository/source/_path_toolbar.html' %}
+    {% include 'source/_path_toolbar.html' %}
 
     <div class="card overflow-hidden">
-        {% include 'repository/source/_entries.html' %}
+        {% include 'source/_entries.html' %}
     </div>
 
-    {% include 'repository/source/_readme.html' %}
+    {% include 'source/_readme.html' %}
 </div>
 {% endwith %}
 {% endblock content %}

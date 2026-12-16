@@ -13,7 +13,7 @@ from gitsap.services.repository_blob_service import RepositoryBlobService
 from gitsap.services.repository_tree_service import RepositoryTreeService
 
 
-class RepositorySourceView(RepositoryMixin, View):
+class SourceView(RepositoryMixin, View):
     """URL: /<owner>/<slug>/[?branch=|?tag=|?commit=]"""
 
     @requires(Scope.source_read)
@@ -23,7 +23,7 @@ class RepositorySourceView(RepositoryMixin, View):
         except RepositoryNotFound:
             # No git repository on disk yet: same as nothing pushed.
             context = {"active_nav": "source", "is_empty": True}
-            return render(request, "repository/source/index.html", context)
+            return render(request, "source/index.html", context)
 
         result = RepositoryTreeService.call(
             git_instance=gi,
@@ -34,16 +34,16 @@ class RepositorySourceView(RepositoryMixin, View):
         )
         if result.success:
             context = {**result.value, "active_nav": "source"}
-            return render(request, "repository/source/index.html", context)
+            return render(request, "source/index.html", context)
         if result.error.code == "empty":
             context = {"active_nav": "source", "is_empty": True}
-            return render(request, "repository/source/index.html", context)
+            return render(request, "source/index.html", context)
         if result.error.code in ("not_found", "invalid"):
             raise Http404(result.error.message)
         raise result.error.exception or result.error
 
 
-class RepositoryTreeView(RepositoryMixin, View):
+class TreeView(RepositoryMixin, View):
     """URL: /<owner>/<slug>/tree/[<path>][?branch=|?tag=|?commit=]"""
 
     @requires(Scope.source_read)
@@ -62,11 +62,11 @@ class RepositoryTreeView(RepositoryMixin, View):
         )
         if result.success:
             context = {**result.value, "active_nav": "source"}
-            return render(request, "repository/source/tree.html", context)
+            return render(request, "source/tree.html", context)
         if result.error.code == "not_a_directory":
             # A file: show it on the blob page, keeping the query string.
             url = reverse(
-                "repository-blob-view",
+                "blob-view",
                 kwargs={"owner": kwargs["owner"], "slug": kwargs["slug"], "path": path},
             )
             query = request.GET.urlencode()
@@ -76,7 +76,7 @@ class RepositoryTreeView(RepositoryMixin, View):
         raise result.error.exception or result.error
 
 
-class RepositoryBlobView(RepositoryMixin, View):
+class BlobView(RepositoryMixin, View):
     """URL: /<owner>/<slug>/blob/<path>[?branch=|?tag=|?commit=]"""
 
     @requires(Scope.source_read)
@@ -95,11 +95,11 @@ class RepositoryBlobView(RepositoryMixin, View):
         )
         if result.success:
             context = {**result.value, "active_nav": "source"}
-            return render(request, "repository/source/blob.html", context)
+            return render(request, "source/blob.html", context)
         if result.error.code == "not_a_file":
             # A folder: show it on the tree page, keeping the query string.
             url = reverse(
-                "repository-tree-view",
+                "tree-view",
                 kwargs={"owner": kwargs["owner"], "slug": kwargs["slug"], "path": path},
             )
             query = request.GET.urlencode()
@@ -109,7 +109,7 @@ class RepositoryBlobView(RepositoryMixin, View):
         raise result.error.exception or result.error
 
 
-class RepositoryArchiveView(RepositoryMixin, View):
+class ArchiveView(RepositoryMixin, View):
     """URL: /<owner>/<slug>/archive.<zip|tar.gz>"""
 
     @requires(Scope.source_read)
@@ -118,7 +118,7 @@ class RepositoryArchiveView(RepositoryMixin, View):
 
 
 @method_decorator(csrf_exempt, name="dispatch")
-class RepositoryGitHttpView(RepositoryMixin, View):
+class GitHttpView(RepositoryMixin, View):
     """
     URL: /<owner>/<slug>.git[/<action>]
     action: info/refs (GET), git-upload-pack (POST), git-receive-pack (POST)

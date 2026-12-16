@@ -41,7 +41,7 @@
                             <div class="d-flex flex-column min-w-0">
                                 {# TODO: link to the user/team profile page once it exists. #}
                                 <a href="#" class="text-truncate fs-xs fg-3 text-decoration-none">{{ kwargs.owner }}</a>
-                                <a href="{% url 'repository-source-view' owner=kwargs.owner slug=kwargs.slug %}"
+                                <a href="{% url 'source-view' owner=kwargs.owner slug=kwargs.slug %}"
                                    class="text-truncate fw-semibold fg-body text-decoration-none">{{ repo.name }}</a>
                             </div>
                         </div>
@@ -49,18 +49,18 @@
 
                         <nav class="nav nav-pills nav-pills-vertical" aria-label="Repository">
                             <a class="nav-link{% if active_nav == 'source' %} active" aria-current="page{% endif %}"
-                               href="{% url 'repository-source-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="code" aria-hidden="true"></i>Source</a>
-                            <a class="nav-link{% if active_nav == 'issues' %} active" aria-current="page{% endif %}" href="{% url 'repository-issues-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="circle-dot" aria-hidden="true"></i>Issues</a>
-                            <a class="nav-link{% if active_nav == 'compare' %} active" aria-current="page{% endif %}" href="{% url 'repository-compare-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="git-compare" aria-hidden="true"></i>Compare</a>
-                            <a class="nav-link{% if active_nav == 'pulls' %} active" aria-current="page{% endif %}" href="{% url 'repository-pulls-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="git-pull-request" aria-hidden="true"></i>Pull Requests</a>
-                            <a class="nav-link{% if active_nav == 'commits' %} active" aria-current="page{% endif %}" href="{% url 'repository-commits-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="git-commit-horizontal" aria-hidden="true"></i>Commits</a>
-                            <a class="nav-link{% if active_nav == 'wiki' %} active" aria-current="page{% endif %}" href="{% url 'repository-wiki-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="book-marked" aria-hidden="true"></i>Wiki</a>
-                            <a class="nav-link{% if active_nav == 'pipelines' %} active" aria-current="page{% endif %}" href="{% url 'repository-pipelines-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="circle-play" aria-hidden="true"></i>Pipelines</a>
-                            <a class="nav-link{% if active_nav == 'environments' %} active" aria-current="page{% endif %}" href="{% url 'repository-environments-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="server" aria-hidden="true"></i>Environment</a>
-                            <a class="nav-link{% if active_nav == 'security' %} active" aria-current="page{% endif %}" href="{% url 'repository-security-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="shield-check" aria-hidden="true"></i>Security</a>
-                            <a class="nav-link{% if active_nav == 'monitoring' %} active" aria-current="page{% endif %}" href="{% url 'repository-monitoring-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="activity" aria-hidden="true"></i>Monitoring</a>
-                            <a class="nav-link{% if active_nav == 'collaborators' %} active" aria-current="page{% endif %}" href="{% url 'repository-collaborators-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="users" aria-hidden="true"></i>Collaborators</a>
-                            <a class="nav-link{% if active_nav == 'settings' %} active" aria-current="page{% endif %}" href="{% url 'repository-settings-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="settings" aria-hidden="true"></i>Settings</a>
+                               href="{% url 'source-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="code" aria-hidden="true"></i>Source</a>
+                            <a class="nav-link{% if active_nav == 'issues' %} active" aria-current="page{% endif %}" href="{% url 'issues-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="circle-dot" aria-hidden="true"></i>Issues</a>
+                            <a class="nav-link{% if active_nav == 'compare' %} active" aria-current="page{% endif %}" href="{% url 'compare-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="git-compare" aria-hidden="true"></i>Compare</a>
+                            <a class="nav-link{% if active_nav == 'pulls' %} active" aria-current="page{% endif %}" href="{% url 'pulls-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="git-pull-request" aria-hidden="true"></i>Pull Requests</a>
+                            <a class="nav-link{% if active_nav == 'commits' %} active" aria-current="page{% endif %}" href="{% url 'commits-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="git-commit-horizontal" aria-hidden="true"></i>Commits</a>
+                            <a class="nav-link{% if active_nav == 'wiki' %} active" aria-current="page{% endif %}" href="{% url 'wiki-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="book-marked" aria-hidden="true"></i>Wiki</a>
+                            <a class="nav-link{% if active_nav == 'pipelines' %} active" aria-current="page{% endif %}" href="{% url 'pipelines-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="circle-play" aria-hidden="true"></i>Pipelines</a>
+                            <a class="nav-link{% if active_nav == 'environments' %} active" aria-current="page{% endif %}" href="{% url 'environments-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="server" aria-hidden="true"></i>Environment</a>
+                            <a class="nav-link{% if active_nav == 'security' %} active" aria-current="page{% endif %}" href="{% url 'security-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="shield-check" aria-hidden="true"></i>Security</a>
+                            <a class="nav-link{% if active_nav == 'monitoring' %} active" aria-current="page{% endif %}" href="{% url 'monitoring-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="activity" aria-hidden="true"></i>Monitoring</a>
+                            <a class="nav-link{% if active_nav == 'collaborators' %} active" aria-current="page{% endif %}" href="{% url 'collaborators-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="users" aria-hidden="true"></i>Collaborators</a>
+                            <a class="nav-link{% if active_nav == 'settings' %} active" aria-current="page{% endif %}" href="{% url 'settings-view' owner=kwargs.owner slug=kwargs.slug %}"><i data-lucide="settings" aria-hidden="true"></i>Settings</a>
                         </nav>
 
                         {# Pinned to the bottom of the sidebar. #}

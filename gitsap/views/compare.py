@@ -4,9 +4,9 @@ from django.views import View
 from gitsap.mixins import RepositoryMixin
 
 
-class RepositoryCompareView(RepositoryMixin, View):
+class CompareView(RepositoryMixin, View):
     """URL: /<owner>/<slug>/compare/"""
 
     def get(self, request, **kwargs):
         context = {"active_nav": "compare"}
-        return render(request, "repository/compare/index.html", context)
+        return render(request, "compare/index.html", context)

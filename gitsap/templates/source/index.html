@@ -30,11 +30,11 @@ git push -u origin {{ repo.default_branch }}</code></pre>
 
             {# Toolbar: branch switcher, counts, go to file, clone #}
             <div class="d-flex flex-wrap align-items-center gap-2">
-                {% include 'repository/source/_revision_menu.html' %}
+                {% include 'source/_revision_menu.html' %}
 
                 <a href="#" class="btn-subtle btn-sm d-none sm:d-inline-flex"><i data-lucide="git-branch" aria-hidden="true"></i><strong>{{ branches|length }}</strong>{% if branches|length == 1 %}branch{% else %}branches{% endif %}</a>
                 <a href="#" class="btn-subtle btn-sm d-none sm:d-inline-flex"><i data-lucide="tag" aria-hidden="true"></i><strong>{{ tags|length }}</strong>{% if tags|length == 1 %}tag{% else %}tags{% endif %}</a>
-                <a href="{% url 'repository-commits-view' owner=kwargs.owner slug=kwargs.slug %}" class="btn-subtle btn-sm d-none sm:d-inline-flex"><i data-lucide="history" aria-hidden="true"></i><strong>{{ commit_count }}</strong>{% if commit_count == 1 %}commit{% else %}commits{% endif %}</a>
+                <a href="{% url 'commits-view' owner=kwargs.owner slug=kwargs.slug %}" class="btn-subtle btn-sm d-none sm:d-inline-flex"><i data-lucide="history" aria-hidden="true"></i><strong>{{ commit_count }}</strong>{% if commit_count == 1 %}commit{% else %}commits{% endif %}</a>
 
                 <div class="ms-auto d-flex align-items-center gap-2">
                     <div class="input-group input-group-sm w-auto d-none md:d-flex">
@@ -64,7 +64,7 @@ git push -u origin {{ repo.default_branch }}</code></pre>
                                 </div>
                             </div>
                             <hr class="menu-divider">
-                            <a class="menu-item" href="{% url 'repository-archive-view' owner=kwargs.owner slug=kwargs.slug format='zip' %}"><i data-lucide="file-archive" class="menu-item-icon" aria-hidden="true"></i>Download ZIP</a>
+                            <a class="menu-item" href="{% url 'archive-view' owner=kwargs.owner slug=kwargs.slug format='zip' %}"><i data-lucide="file-archive" class="menu-item-icon" aria-hidden="true"></i>Download ZIP</a>
                         </div>
                     </div>
                 </div>
@@ -83,10 +83,10 @@ git push -u origin {{ repo.default_branch }}</code></pre>
                     </div>
                 </div>
 
-                {% include 'repository/source/_entries.html' %}
+                {% include 'source/_entries.html' %}
             </div>
 
-            {% include 'repository/source/_readme.html' %}
+            {% include 'source/_readme.html' %}
         </div>
 
         {# About #}
@@ -115,5 +115,5 @@ git push -u origin {{ repo.default_branch }}</code></pre>
 {% endblock content %}
 
 {% block scripts %}
-    <script type="module" src="{% static 'js/repository/source.js' %}"></script>
+    <script type="module" src="{% static 'js/source.js' %}"></script>
 {% endblock scripts %}

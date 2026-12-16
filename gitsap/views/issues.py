@@ -17,7 +17,7 @@ from gitsap.scopes import Scope
 from gitsap.services.repository_issue_list_service import RepositoryIssueListService
 
 
-class RepositoryIssuesView(RepositoryMixin, View):
+class IssuesView(RepositoryMixin, View):
     """URL: /<owner>/<slug>/issues/"""
 
     @requires(Scope.issue_read)
@@ -30,14 +30,14 @@ class RepositoryIssuesView(RepositoryMixin, View):
             page=request.GET.get("page", 1),
         )
         context = {**result.unwrap(), "active_nav": "issues"}
-        return render(request, "repository/issues/index.html", context)
+        return render(request, "issues/index.html", context)
 
 
 
-class RepositoryIssueDetailView(RepositoryMixin, View):
+class IssueDetailView(RepositoryMixin, View):
     """URL: /<owner>/<slug>/issues/<number>/"""
 
-    template_name = "repository/issues/detail.html"
+    template_name = "issues/detail.html"
 
     @requires(Scope.issue_read)
     def get(self, request, number, **kwargs):
@@ -104,7 +104,7 @@ class RepositoryIssueDetailView(RepositoryMixin, View):
         return User.objects.filter(condition).distinct().order_by("username")
 
 
-class RepositoryIssueCommentView(RepositoryIssueDetailView):
+class IssueCommentView(IssueDetailView):
     """
     URL: /<owner>/<slug>/issues/<number>/comments/ (POST only)
 
@@ -133,13 +133,13 @@ class RepositoryIssueCommentView(RepositoryIssueDetailView):
             action_body={},
         )
         url = reverse(
-            "repository-issue-detail-view",
+            "issue-detail-view",
             kwargs={"owner": kwargs["owner"], "slug": kwargs["slug"], "number": number},
         )
         return redirect(f"{url}#comment-{comment.id}")
 
 
-class RepositoryIssueAssigneesView(RepositoryIssueDetailView):
+class IssueAssigneesView(IssueDetailView):
     """
     URL: /<owner>/<slug>/issues/<number>/assignees/ (POST only)
 
@@ -156,7 +156,7 @@ class RepositoryIssueAssigneesView(RepositoryIssueDetailView):
             raise Http404
 
         issue_url = reverse(
-            "repository-issue-detail-view",
+            "issue-detail-view",
             kwargs={"owner": kwargs["owner"], "slug": kwargs["slug"], "number": number},
         )
         form = IssueAssigneesForm(
@@ -199,10 +199,10 @@ class RepositoryIssueAssigneesView(RepositoryIssueDetailView):
         )
 
 
-class RepositoryIssueNewView(RepositoryMixin, View):
+class IssueNewView(RepositoryMixin, View):
     """URL: /<owner>/<slug>/issues/new/"""
 
-    template_name = "repository/issues/new.html"
+    template_name = "issues/new.html"
 
     @requires(Scope.issue_write)
     def get(self, request, **kwargs):
@@ -240,7 +240,7 @@ class RepositoryIssueNewView(RepositoryMixin, View):
 
         messages.success(request, f"Issue #{issue.number} created.")
         return redirect(
-            "repository-issue-detail-view",
+            "issue-detail-view",
             owner=kwargs["owner"],
             slug=kwargs["slug"],
             number=issue.number,

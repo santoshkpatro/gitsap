@@ -6,20 +6,20 @@ from django.shortcuts import redirect, render
 from gitsap.services.user_avatar_service import UserAvatarService
 
 
-class AccountsLoginView(View):
+class LoginView(View):
     def get(self, request, **kwargs):
         return render(request, "accounts/login.html")
 
 
-class AccountsLogoutView(View):
+class LogoutView(View):
     """Log out on POST only, so a link or prefetch can't sign the user out."""
 
     def post(self, request, **kwargs):
         dj_logout(request)
-        return redirect("accounts-login-view")
+        return redirect("login-view")
 
 
-class AccountsAvatarView(View):
+class AvatarView(View):
     """
     A user's or team's generated avatar: a thumb in the brand colour, drawn from the name
     (see UserAvatarService).

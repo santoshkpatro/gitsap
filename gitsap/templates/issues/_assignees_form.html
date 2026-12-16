@@ -1,6 +1,6 @@
 {# Pick assignees: Bootstrap's combobox (search + multiple). It adds one hidden "assignees" input per selected user. #}
 {# Bootstrap moves the open menu out of the form, so the Assign button points at it with form="assignees-form". #}
-<form method="post" action="{% url 'repository-issue-assignees-view' owner=request.resolver_match.kwargs.owner slug=request.resolver_match.kwargs.slug number=issue.number %}" class="d-inline-flex" id="assignees-form">
+<form method="post" action="{% url 'issue-assignees-view' owner=request.resolver_match.kwargs.owner slug=request.resolver_match.kwargs.slug number=issue.number %}" class="d-inline-flex" id="assignees-form">
     {% csrf_token %}
     <button type="button" class="btn-icon btn-xs btn-text fg-3" title="Edit assignees" aria-label="Edit assignees"
             data-bs-toggle="combobox" data-bs-multiple="true" data-bs-search="true"

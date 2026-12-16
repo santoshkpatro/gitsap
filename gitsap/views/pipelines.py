@@ -4,9 +4,9 @@ from django.views import View
 from gitsap.mixins import RepositoryMixin
 
 
-class RepositoryPipelinesView(RepositoryMixin, View):
+class PipelinesView(RepositoryMixin, View):
     """URL: /<owner>/<slug>/pipelines/"""
 
     def get(self, request, **kwargs):
         context = {"active_nav": "pipelines"}
-        return render(request, "repository/pipelines/index.html", context)
+        return render(request, "pipelines/index.html", context)
