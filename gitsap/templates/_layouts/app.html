@@ -21,6 +21,16 @@
         {% include '_layouts/_topbar.html' %}
 
         <main class="flex-grow-1 min-w-0 overflow-y-auto p-7">
+            {% if messages %}
+                <div class="d-flex flex-column gap-3 mb-5">
+                    {% for message in messages %}
+                        <div class="alert theme-{{ message.level_tag }} align-items-center mb-0" role="alert">
+                            <span class="flex-grow-1">{{ message }}</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
             {% block content %}{% endblock content %}
         </main>
     </div>

@@ -7,8 +7,9 @@ from gitsap.views.accounts import AvatarView, LoginView, LogoutView
 from gitsap.views.collaborators import CollaboratorsView
 from gitsap.views.commits import CommitsView
 from gitsap.views.compare import CompareView
+from gitsap.views.config import ConfigView
 from gitsap.views.environments import EnvironmentsView
-from gitsap.views.home import DashboardView
+from gitsap.views.home import DashboardView, HomeView
 from gitsap.views.issues import (
     IssueAssigneesView,
     IssueCommentView,
@@ -62,10 +63,13 @@ system_urlpatterns = [
     path("accounts/login/", LoginView.as_view(), name="login-view"),
     path("accounts/logout/", LogoutView.as_view(), name="logout-view"),
     path("accounts/avatars/<str:username>.svg", AvatarView.as_view(), name="avatar-view"),
+    path("config/", ConfigView.as_view(), name="config-view"),
+    path("config/<slug:tab>/", ConfigView.as_view(), name="config-view"),
     path("admin/", admin.site.urls),
 ]
 
 urlpatterns = [
+    path("", HomeView.as_view(), name="home-view"),
     path("-/", include(system_urlpatterns)),
     # Everything below is /<owner>/...: keep these last, they match any name.
     path("<str:owner>/", DashboardView.as_view(), name="dashboard-view"),

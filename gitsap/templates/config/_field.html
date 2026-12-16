@@ -1,0 +1,17 @@
+{# One config field: a switch with its label beside it, or a label above an input. #}
+{% if field.widget_type == 'checkbox' %}
+    <div class="form-field">
+        <div class="switch">{{ field }}</div>
+        <div class="form-field-content">
+            <label class="fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% if field.help_text %}<span class="form-text fg-3">{{ field.help_text }}</span>{% endif %}
+        </div>
+    </div>
+{% else %}
+    <div class="form-group">
+        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="invalid-feedback">{{ field.errors|join:" " }}</div>{% endif %}
+        {% if field.help_text %}<div class="form-text fg-3">{{ field.help_text }}</div>{% endif %}
+    </div>
+{% endif %}

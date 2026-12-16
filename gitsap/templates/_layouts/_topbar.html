@@ -41,6 +41,13 @@
             </div>
         </form>
 
+        {% if user.is_superuser %}
+            {# Instance-wide config, superusers only (gitsap/views/config.py). Tinted so it stands out from the plain icon buttons. #}
+            <a href="{% url 'config-view' %}" class="btn-subtle theme-primary btn-sm{% if request.resolver_match.url_name == 'config-view' %} active{% endif %}"{% if request.resolver_match.url_name == 'config-view' %} aria-current="page"{% endif %}>
+                <i data-lucide="sliders-horizontal" aria-hidden="true"></i><span class="d-none sm:d-inline">Config</span>
+            </a>
+        {% endif %}
+
         {# TODO: real help and documentation links. #}
         <a href="#" class="btn-subtle btn-sm" title="Help and Support" aria-label="Help and Support"><i data-lucide="circle-question-mark" aria-hidden="true"></i></a>
         <a href="#" class="btn-subtle btn-sm" title="Documentation" aria-label="Documentation"><i data-lucide="book-open" aria-hidden="true"></i></a>
@@ -57,7 +64,7 @@
                         <div class="d-flex flex-column min-w-0">
                             <span class="text-truncate fw-semibold">{{ user.full_name|default:user.username }}</span>
                             <span class="text-truncate fs-xs fg-3">@{{ user.username }}</span>
-                            {% if user.primary_email %}<span class="text-truncate fs-xs fg-3">{{ user.primary_email }}</span>{% endif %}
+                            {% if user.email_address %}<span class="text-truncate fs-xs fg-3">{{ user.email_address }}</span>{% endif %}
                         </div>
                     </div>
                     <hr class="menu-divider">

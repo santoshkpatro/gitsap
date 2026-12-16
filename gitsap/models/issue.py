@@ -1,5 +1,6 @@
 from django.db import models, transaction
 from django.conf import settings
+from django.urls import reverse
 
 from gitsap.models.base import BaseUUIDTimestampModel
 from gitsap.models.choices import IssueState
@@ -38,6 +39,11 @@ class Issue(BaseUUIDTimestampModel):
                 fields=["repository", "number"], name="uq_issue_repository_number"
             )
         ]
+
+    def get_absolute_url(self):
+        """The issue's page, /<owner>/<slug>/issues/<number>/."""
+        owner, slug = self.repository.handle.split("/", 1)
+        return reverse("issue-detail-view", kwargs={"owner": owner, "slug": slug, "number": self.number})
 
     def save(self, *args, **kwargs):
         if not self._state.adding:

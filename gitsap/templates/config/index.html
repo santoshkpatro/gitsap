@@ -1,0 +1,57 @@
+{% extends '_layouts/app.html' %}
+
+{% block title %}{{ tab.title }} · Config{% endblock title %}
+
+{% block content %}
+<div class="row g-7">
+    <div class="col-12 lg:col-3">
+        {% include 'config/_nav.html' %}
+    </div>
+
+    <div class="col-12 lg:col-9 d-flex flex-column gap-5" style="max-width: 48rem">
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-flex flex-column flex-grow-1 gap-1">
+                <h1 class="fs-xl fw-semibold mb-0">{{ tab.title }}</h1>
+                <span class="fs-sm fg-3">
+                    Config last changed {{ current.created_at|timesince }} ago · {{ versions }} version{{ versions|pluralize }}.
+                </span>
+            </div>
+            <button class="btn-solid theme-primary btn-sm" type="submit" form="config-form">
+                <i data-lucide="save" aria-hidden="true"></i> Save
+            </button>
+        </div>
+
+        {# novalidate: errors come from the Django form, not the browser. #}
+        <form method="post" novalidate id="config-form" class="d-flex flex-column gap-5">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="alert theme-danger mb-0" role="alert">Some settings need fixing: see the highlighted fields below.</div>
+            {% endif %}
+            {% for error in form.non_field_errors %}
+                <div class="alert theme-danger mb-0" role="alert">{{ error }}</div>
+            {% endfor %}
+
+            {% for title, description, fields in form.groups %}
+                <section class="card">
+                    <div class="card-header d-flex flex-column gap-1">
+                        <h2 class="fs-md fw-semibold mb-0">{{ title }}</h2>
+                        {% if description %}<span class="fs-sm fg-3">{{ description }}</span>{% endif %}
+                    </div>
+                    <div class="card-body d-flex flex-column gap-5">
+                        {% for field in fields %}
+                            {% include 'config/_field.html' %}
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endfor %}
+
+            <div class="d-flex justify-content-end">
+                <button class="btn-solid theme-primary" type="submit">
+                    <i data-lucide="save" aria-hidden="true"></i> Save {{ tab.title|lower }} settings
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock content %}

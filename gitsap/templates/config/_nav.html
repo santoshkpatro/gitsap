@@ -1,0 +1,9 @@
+{# Config tabs. The CSS variables match the repository sidebar's nav (css/layouts/repository.css). #}
+<div class="d-flex flex-column gap-1">
+    <span class="fs-xs fw-semibold text-uppercase fg-3 px-3 pb-1">Config</span>
+    <nav class="nav nav-pills nav-pills-vertical" aria-label="Config" style="--bs-nav-link-justify: flex-start; --bs-nav-link-hover-bg: var(--bs-bg-2); --bs-nav-pills-bg: transparent; --bs-nav-pills-padding: 0; --bs-nav-pills-link-active-bg: var(--bs-primary-bg-subtle); --bs-nav-pills-link-active-color: var(--bs-primary-fg)">
+        {% for item in tabs %}
+            <a class="nav-link{% if item.slug == tab.slug %} active fw-semibold" style="background-image: none" aria-current="page{% endif %}" href="{% url 'config-view' tab=item.slug %}"><i data-lucide="{{ item.icon }}" aria-hidden="true"></i>{{ item.title }}</a>
+        {% endfor %}
+    </nav>
+</div>

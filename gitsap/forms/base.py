@@ -18,3 +18,9 @@ class Form(forms.Form):
     """Base form for gitsap: fields render with Bootstrap's error styling."""
 
     bound_field_class = BootstrapBoundField
+
+
+class ModelForm(forms.ModelForm):
+    """Base model form for gitsap: fields render with Bootstrap's error styling."""
+
+    bound_field_class = BootstrapBoundField

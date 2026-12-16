@@ -2,13 +2,55 @@ from django.views import View
 from django.contrib.auth import login as dj_login, logout as dj_logout
 from django.http import HttpResponse, HttpResponseNotModified
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 
+from gitsap.forms.login_form import LoginForm
+from gitsap.models import Config
 from gitsap.services.user_avatar_service import UserAvatarService
 
 
 class LoginView(View):
+    """
+    Sign in with a username or email address and a password.
+
+    ?next=<path> is followed after signing in, if it points to this site;
+    otherwise the user lands on their dashboard. The form shows even when
+    someone is already signed in, so they can sign in as another account.
+    """
+
+    template_name = "accounts/login.html"
+
     def get(self, request, **kwargs):
-        return render(request, "accounts/login.html")
+        return self.render(request, LoginForm(request=request))
+
+    def post(self, request, **kwargs):
+        form = LoginForm(request.POST, request=request)
+        if not form.is_valid():
+            return self.render(request, form, status=422)
+
+        dj_login(request, form.user)
+        if not form.cleaned_data["remember"]:
+            # Expire the session when the browser closes.
+            request.session.set_expiry(0)
+        return redirect(self.get_next_url(request))
+
+    def render(self, request, form, status=200):
+        context = {
+            "form": form,
+            "next": request.POST.get("next") or request.GET.get("next", ""),
+            "instance_name": Config.load.INSTANCE_NAME,
+        }
+        return render(request, self.template_name, context, status=status)
+
+    def get_next_url(self, request):
+        """?next if it's a safe, same-site URL; else the user's dashboard."""
+        next_url = request.POST.get("next") or request.GET.get("next")
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
+            return next_url
+        return reverse("dashboard-view", kwargs={"owner": request.user.username})
 
 
 class LogoutView(View):

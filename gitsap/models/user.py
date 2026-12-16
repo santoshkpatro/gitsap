@@ -8,10 +8,10 @@ from gitsap.models.base import BaseUUIDTimestampModel
 
 
 class UserManager(BaseUserManager):
-    def create_superuser(self, username, primary_email, full_name, password):
+    def create_superuser(self, username, email_address, full_name, password):
         user = self.model(
             username=username,
-            primary_email=self.normalize_email(primary_email),
+            email_address=self.normalize_email(email_address),
             full_name=full_name,
         )
         user.set_password(password)
@@ -24,12 +24,12 @@ class UserManager(BaseUserManager):
 class User(BaseUUIDTimestampModel, AbstractBaseUser):
     username = models.CharField(max_length=128)
     full_name = models.CharField(max_length=128, blank=True, null=True)
-    primary_email = models.EmailField(max_length=128, blank=True, null=True)
+    email_address = models.EmailField(max_length=128, blank=True, null=True)
     is_superuser = models.BooleanField(default=False)
     password_reset_required = models.BooleanField(default=False)
     activated_at = models.DateTimeField(blank=True, null=True)
 
-    REQUIRED_FIELDS = ["full_name", "primary_email"]
+    REQUIRED_FIELDS = ["full_name", "email_address"]
     USERNAME_FIELD = "username"
 
     objects = UserManager()
@@ -41,7 +41,8 @@ class User(BaseUUIDTimestampModel, AbstractBaseUser):
         ]
 
     def __str__(self):
-        return self.primary_email
+        # Not email_address: it may be empty, and __str__ must return a string.
+        return self.username
 
     def has_perm(self, perm, obj=None):
         "Does the user have a specific permission?"
