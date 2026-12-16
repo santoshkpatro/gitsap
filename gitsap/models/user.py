@@ -1,7 +1,9 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
+from django.urls import reverse
 from django.utils import timezone
 
+from gitsap.services.user_avatar_service import UserAvatarService
 from gitsap.models.base import BaseUUIDTimestampModel
 
 
@@ -50,6 +52,16 @@ class User(BaseUUIDTimestampModel, AbstractBaseUser):
         "Does the user have permissions to view the app `app_label`?"
         # Simplest possible answer: Yes, always
         return True
+
+    @property
+    def avatar_url(self):
+        """
+        The user's generated avatar (see UserAvatarService). ?v= changes when
+        the drawing does, so browsers don't keep an old cached picture.
+        """
+
+        url = reverse("accounts-avatar-view", kwargs={"username": self.username})
+        return f"{url}?v={UserAvatarService.VERSION}"
 
     @property
     def is_staff(self):

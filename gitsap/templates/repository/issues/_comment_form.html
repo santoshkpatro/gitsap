@@ -3,7 +3,7 @@
 <form method="post" action="{% url 'repository-issue-comment-view' owner=kwargs.owner slug=kwargs.slug number=issue.number %}" novalidate class="card" id="new-comment">
     {% csrf_token %}
     <div class="card-header flex-row align-items-center gap-2 fs-sm fg-2">
-        <span class="avatar avatar-xs fw-semibold">{{ user.username|slice:":1"|upper }}</span>
+        {% include '_layouts/_avatar.html' with user=user size='xs' %}
         <strong class="fg-body">Add a comment</strong>
     </div>
     <div class="card-body">

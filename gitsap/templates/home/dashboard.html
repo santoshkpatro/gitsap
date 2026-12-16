@@ -4,8 +4,7 @@
 
 {% block content %}
     <div class="d-flex align-items-center gap-4 mb-7">
-        {# Initials until users have a profile picture. #}
-        <span class="avatar avatar-lg fw-semibold">{{ owner.full_name|default:owner.username|slice:":1"|upper }}</span>
+        {% include '_layouts/_avatar.html' with user=owner size='lg' %}
         <div>
             <h1 class="fs-lg fw-semibold mb-0">{{ owner.full_name|default:owner.username }}</h1>
             <div class="fg-3">{{ owner.username }}</div>

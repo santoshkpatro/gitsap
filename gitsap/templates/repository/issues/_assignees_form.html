@@ -15,7 +15,7 @@
         </div>
         {% for person in assignable_users %}
             <div class="menu-item{% if person.id in assignee_ids %} selected{% endif %}" data-bs-value="{{ person.id }}">
-                <span class="avatar avatar-xs fw-semibold">{{ person.username|slice:":1"|upper }}</span>
+                {% include '_layouts/_avatar.html' with user=person size='xs' %}
                 <span class="menu-item-content"><span>{{ person.username }}</span>{% if person.full_name %} <span class="fs-xs fg-3">{{ person.full_name }}</span>{% endif %}</span>
                 <i data-lucide="check" class="menu-item-check" aria-hidden="true"></i>
             </div>

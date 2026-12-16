@@ -80,7 +80,7 @@
                         {% if issue.assignees.all %}
                             <div class="avatar-stack avatar-stack-xs">
                                 {% for user in issue.assignees.all %}
-                                    <span class="avatar avatar-xs fw-semibold" title="Assigned to {{ user.username }}">{{ user.username|slice:":1"|upper }}</span>
+                                    <span class="avatar avatar-xs" title="Assigned to {{ user.username }}"><img class="avatar-img" src="{{ user.avatar_url }}" alt="{{ user.username }}"></span>
                                 {% endfor %}
                             </div>
                         {% endif %}

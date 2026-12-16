@@ -51,7 +51,7 @@
                 {% if not timeline or timeline.0.kind != 'message' %}
                     <div class="card position-relative">
                         <div class="card-header flex-row align-items-center gap-2 fs-sm fg-2">
-                            <span class="avatar avatar-xs fw-semibold">{{ issue.author.username|default:"?"|slice:":1"|upper }}</span>
+                            {% include '_layouts/_avatar.html' with user=issue.author size='xs' %}
                             <strong class="fg-body">{{ issue.author.username|default:"ghost" }}</strong>
                             opened <span title="{{ issue.created_at }}">{{ issue.created_at|naturaltime }}</span>
                         </div>
@@ -96,7 +96,7 @@
                 </div>
                 {% for user in issue.assignees.all %}
                     <div class="d-flex align-items-center gap-2">
-                        <span class="avatar avatar-xs fw-semibold">{{ user.username|slice:":1"|upper }}</span>
+                        {% include '_layouts/_avatar.html' with user=user size='xs' %}
                         <span>{{ user.username }}</span>
                     </div>
                 {% empty %}

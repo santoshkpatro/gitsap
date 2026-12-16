@@ -1,0 +1,3 @@
+{# A user's avatar: their generated picture (user.avatar_url), or "?" when there's no user (e.g. a deleted account). #}
+{# Usage: {% include '_layouts/_avatar.html' with user=comment.author size='xs' %}   size: xs, sm, lg, xl, or omit for the default. #}
+{% if user %}<span class="avatar{% if size %} avatar-{{ size }}{% endif %} flex-shrink-0"><img class="avatar-img" src="{{ user.avatar_url }}" alt=""></span>{% else %}<span class="avatar{% if size %} avatar-{{ size }}{% endif %} fw-semibold flex-shrink-0">?</span>{% endif %}

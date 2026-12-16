@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.urls import reverse
 
 
 from gitsap.models.base import BaseUUIDTimestampModel
@@ -20,6 +21,14 @@ class Team(BaseUUIDTimestampModel):
 
     class Meta:
         db_table = "teams"
+
+    @property
+    def avatar_url(self):
+        """The team's generated avatar, drawn from its slug (see UserAvatarService)."""
+        from gitsap.services.user_avatar_service import UserAvatarService
+
+        url = reverse("accounts-avatar-view", kwargs={"username": self.slug})
+        return f"{url}?v={UserAvatarService.VERSION}"
         constraints = [models.UniqueConstraint(fields=["slug"], name="uq_teams_slug")]
 
 

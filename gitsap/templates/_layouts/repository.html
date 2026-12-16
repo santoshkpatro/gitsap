@@ -34,10 +34,10 @@
                     </div>
 
                     <div class="drawer-body d-flex flex-column flex-grow-1 gap-1">
-                        {# Owner avatar, then owner name over repo name. Initials until users/teams have pictures. #}
+                        {# Owner avatar (user or team), then owner name over repo name. #}
                         {% with repo=request.repository %}
                         <div class="d-flex align-items-center gap-3 ps-5 pe-4 pt-1 pb-4">
-                            <span class="avatar fw-semibold flex-shrink-0">{{ kwargs.owner|slice:":1"|upper }}</span>
+                            <span class="avatar flex-shrink-0"><img class="avatar-img" src="{{ repo.owner.avatar_url }}" alt=""></span>
                             <div class="d-flex flex-column min-w-0">
                                 {# TODO: link to the user/team profile page once it exists. #}
                                 <a href="#" class="text-truncate fs-xs fg-3 text-decoration-none">{{ kwargs.owner }}</a>
